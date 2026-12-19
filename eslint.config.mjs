@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Express server lives here locally but is a separate project/repo.
+    "ph_a10_server/**",
   ]),
 ]);
 
