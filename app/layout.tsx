@@ -17,7 +17,10 @@ const fontSans = Plus_Jakarta_Sans({
 const fontDisplay = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-display",
-})
+})   
+
+
+// help I messed up
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
