@@ -9,11 +9,14 @@ export function OverviewPlaceholder({
   eyebrow,
   title,
   description,
+  children,
 }: {
   icon: LucideIcon
   eyebrow: string
   title: string
   description: string
+  /** Primary actions shown under the heading. */
+  children?: React.ReactNode
 }) {
   return (
     <section className="flex flex-col gap-6">
@@ -22,6 +25,7 @@ export function OverviewPlaceholder({
         <h1 className="text-3xl font-bold">{title}</h1>
         <p className="max-w-2xl text-muted-foreground">{description}</p>
       </div>
+      {children && <div className="flex flex-wrap gap-3">{children}</div>}
       <div className="flex items-center gap-4 rounded-xl border bg-card p-6 shadow-card">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
           <Icon className="size-6" aria-hidden="true" />

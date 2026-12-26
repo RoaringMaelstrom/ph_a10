@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import { Store } from "lucide-react"
+import Link from "next/link"
+import { Plus, Store } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { requireApprovedSeller } from "@/lib/dal"
+import { NEW_LISTING_PATH } from "@/lib/seller"
 
 import { OverviewPlaceholder } from "../_components/overview-placeholder"
 
@@ -16,6 +19,15 @@ export default async function SellerDashboardPage() {
       eyebrow="Seller dashboard"
       title={`Welcome, ${user.name.split(/\s+/)[0]}`}
       description="Manage your listings, ship orders and follow your sales."
-    />
+    >
+      <Button
+        size="lg"
+        nativeButton={false}
+        render={<Link href={NEW_LISTING_PATH} />}
+      >
+        <Plus data-icon="inline-start" />
+        List an item
+      </Button>
+    </OverviewPlaceholder>
   )
 }

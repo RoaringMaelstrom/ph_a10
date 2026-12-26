@@ -109,6 +109,16 @@ export type ListingSummary = {
   createdAt: string
 }
 
+/**
+ * A seller's own listing from `GET /listings/mine/:id`: any status, with
+ * the admin's note when it was rejected.
+ */
+export type SellerListing = ListingSummary & {
+  status: ListingStatus
+  rejectionReason?: string
+  updatedAt: string
+}
+
 /** Public seller profile embedded in `GET /listings/:id`. */
 export type ListingSeller = {
   _id: string
