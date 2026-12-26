@@ -54,7 +54,7 @@ export default async function AdminTransactionsPage({
         <TransactionsSummary />
       </Suspense>
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 @4xl/main:flex-row @4xl/main:items-center @4xl/main:justify-between">
         <FilterTabs
           label="Filter by status"
           tabs={ADMIN_TRANSACTION_VIEWS.map((view) => ({

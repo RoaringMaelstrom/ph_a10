@@ -105,7 +105,7 @@ export function SaleDetails({
 
       {step && <NextStepPanel step={step} />}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid gap-6 @4xl/main:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <DetailCard id="item-heading" title="Item">
             <OrderItem

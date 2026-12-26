@@ -8,9 +8,9 @@ export default function AdminUserLoading() {
         <Skeleton className="h-4 w-56" />
         <Skeleton className="h-9 w-64" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3" aria-hidden="true">
+      <div className="grid gap-6 @4xl/main:grid-cols-3" aria-hidden="true">
         <Skeleton className="h-72 rounded-2xl" />
-        <div className="flex flex-col gap-6 lg:col-span-2">
+        <div className="flex flex-col gap-6 @4xl/main:col-span-2">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Skeleton className="h-24 rounded-2xl" />
             <Skeleton className="h-24 rounded-2xl" />

@@ -30,7 +30,7 @@ export default async function AdminUsersPage({
         description="Every buyer and seller account. Open one to see their orders, or ban, unban and promote accounts."
       />
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 @4xl/main:flex-row @4xl/main:items-center @4xl/main:justify-between">
         <FilterTabs
           label="Filter accounts"
           tabs={USER_VIEWS.map((view) => ({

@@ -49,13 +49,13 @@ export function ListingEditorShell({
         {notice}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
+      <div className="grid gap-6 @4xl/main:grid-cols-[minmax(0,1fr)_17rem] @4xl/main:gap-8">
         <div className="min-w-0">{children}</div>
         <aside
           aria-labelledby="listing-tips"
-          className="order-first lg:order-none"
+          className="order-first @4xl/main:order-none"
         >
-          <div className="flex flex-col gap-4 rounded-2xl bg-secondary/60 p-5 lg:sticky lg:top-24">
+          <div className="flex flex-col gap-4 rounded-2xl bg-secondary/60 p-5 @4xl/main:sticky @4xl/main:top-24">
             <h2
               id="listing-tips"
               className="flex items-center gap-2 text-sm font-semibold"

@@ -56,7 +56,7 @@ export function TableSkeleton({ avatar = false }: { avatar?: boolean }) {
             </div>
             <Skeleton className="h-4 w-16" />
             <Skeleton className="h-5 w-20 rounded-full" />
-            <Skeleton className="hidden h-4 w-20 lg:block" />
+            <Skeleton className="hidden h-4 w-20 @4xl/main:block" />
             <Skeleton className="h-8 w-24" />
           </div>
         ))}

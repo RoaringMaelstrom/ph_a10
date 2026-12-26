@@ -21,7 +21,7 @@ export function AdminListSkeleton({
         <Skeleton className="h-5 w-full max-w-md" />
       </div>
       <div
-        className="flex flex-col gap-3 lg:flex-row lg:justify-between"
+        className="flex flex-col gap-3 @4xl/main:flex-row @4xl/main:justify-between"
         aria-hidden="true"
       >
         <Skeleton className="h-10 w-full max-w-md rounded-xl" />

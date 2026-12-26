@@ -11,7 +11,7 @@ export default function OrderDetailsLoading() {
       </div>
       <Skeleton className="h-24 rounded-2xl" aria-hidden="true" />
       <div
-        className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+        className="grid gap-6 @4xl/main:grid-cols-[minmax(0,1fr)_20rem]"
         aria-hidden="true"
       >
         <div className="flex flex-col gap-6">

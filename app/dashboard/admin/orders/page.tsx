@@ -47,7 +47,7 @@ export default async function AdminOrdersPage({
       </AdminPageHeader>
 
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col gap-3 @5xl/main:flex-row @5xl/main:items-center @5xl/main:justify-between">
           <FilterTabs
             label="Filter by status"
             tabs={ADMIN_ORDER_VIEWS.map((view) => ({
@@ -60,6 +60,7 @@ export default async function AdminOrdersPage({
             id="admin-order-search"
             label="Search orders"
             placeholder="Order ID, buyer or seller"
+            className="@5xl/main:max-w-xs"
           />
         </div>
         <OrdersToolbar filters={filters} />

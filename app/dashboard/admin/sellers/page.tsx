@@ -30,7 +30,7 @@ export default async function AdminSellersPage({
         description="Review applications, keep an eye on seller performance and pause sellers who break the rules."
       />
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 @4xl/main:flex-row @4xl/main:items-center @4xl/main:justify-between">
         <FilterTabs
           label="Filter by seller status"
           tabs={SELLER_VIEWS.map((view) => ({

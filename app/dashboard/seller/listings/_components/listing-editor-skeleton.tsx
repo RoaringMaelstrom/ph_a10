@@ -12,12 +12,12 @@ export function ListingEditorSkeleton() {
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-5 w-full max-w-xl" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
+      <div className="grid gap-6 @4xl/main:grid-cols-[minmax(0,1fr)_17rem] @4xl/main:gap-8">
         <div className="flex flex-col gap-6">
           <Skeleton className="h-72 rounded-2xl" />
           <Skeleton className="h-96 rounded-2xl" />
         </div>
-        <Skeleton className="order-first h-48 rounded-2xl lg:order-none" />
+        <Skeleton className="order-first h-48 rounded-2xl @4xl/main:order-none" />
       </div>
     </div>
   )

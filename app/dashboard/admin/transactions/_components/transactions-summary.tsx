@@ -44,7 +44,7 @@ function SummaryCard({
   )
 }
 
-const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+const GRID = "grid gap-4 sm:grid-cols-2 @5xl/main:grid-cols-4"
 
 /** Platform-wide revenue: all time, this month, refunds and failures. */
 export async function TransactionsSummary() {
