@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { cache } from "react"
 
 import type { SessionUser } from "@/lib/auth"
+import { BECOME_SELLER_PATH } from "@/lib/seller-application"
 import { getFreshSession } from "@/lib/session"
 import type { UserRole } from "@/lib/validations/auth"
 
@@ -44,10 +45,10 @@ export async function requireRole(role: UserRole): Promise<SessionUser> {
 
 /**
  * Seller whose application is approved. Pending or rejected sellers are
- * sent to their status page instead of the seller tools.
+ * sent to their application (status, reason, re-apply) instead.
  */
 export async function requireApprovedSeller(): Promise<SessionUser> {
   const user = await requireRole("seller")
-  if (user.sellerStatus !== "approved") redirect("/dashboard/seller/status")
+  if (user.sellerStatus !== "approved") redirect(BECOME_SELLER_PATH)
   return user
 }

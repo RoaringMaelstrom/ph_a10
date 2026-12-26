@@ -174,20 +174,23 @@ export const auth = betterAuth({
             },
           }
         },
-        // A Sell registration starts a pending seller application that the
-        // admin reviews. Business details and documents are added later.
+        // A Sell registration starts a pending seller application. The user
+        // adds business details and an ID document on /dashboard/become-seller
+        // (which sets submittedAt); only then does it reach the admin queue.
         after: async (user) => {
           if (user.role !== "seller") return
           await db.collection("sellerApplications").insertOne({
             userId: new ObjectId(user.id),
             businessName: null,
             businessDescription: null,
+            phone: null,
             nidOrDocument: null,
             status: "pending",
             reviewedBy: null,
             reviewedAt: null,
             rejectionReason: null,
             source: "registration",
+            submittedAt: null,
             createdAt: new Date(),
             updatedAt: new Date(),
           })

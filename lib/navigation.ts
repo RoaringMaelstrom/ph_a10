@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 
 import { dashboardPathFor } from "@/lib/auth-redirect"
+import { BECOME_SELLER_PATH } from "@/lib/seller-application"
 import type { SellerStatus, UserRole } from "@/lib/validations/auth"
 
 /** Site-wide links (navbar, mobile menu, footer). */
@@ -66,7 +67,7 @@ export function accountMenuFor(user: {
       if (user.sellerStatus !== "approved") {
         return [
           {
-            href: "/dashboard/seller/status",
+            href: BECOME_SELLER_PATH,
             label: "Application Status",
             icon: FileClock,
           },
@@ -121,7 +122,7 @@ export function accountMenuFor(user: {
           icon: Settings,
         },
         {
-          href: "/dashboard/user/become-seller",
+          href: BECOME_SELLER_PATH,
           label: "Become a Seller",
           icon: Store,
         },

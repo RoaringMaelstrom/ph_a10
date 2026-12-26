@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import { ShoppingBag } from "lucide-react"
+import Link from "next/link"
+import { Search, ShoppingBag, Store } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { requireRole } from "@/lib/dal"
+import { BECOME_SELLER_PATH } from "@/lib/seller-application"
 
 import { OverviewPlaceholder } from "../_components/overview-placeholder"
 
@@ -16,6 +19,20 @@ export default async function UserDashboardPage() {
       eyebrow="Buyer dashboard"
       title={`Welcome, ${user.name.split(/\s+/)[0]}`}
       description="Track your orders, manage your wishlist and review sellers you've bought from."
-    />
+    >
+      <Button size="lg" nativeButton={false} render={<Link href="/listings" />}>
+        <Search data-icon="inline-start" />
+        Browse listings
+      </Button>
+      <Button
+        size="lg"
+        variant="outline"
+        nativeButton={false}
+        render={<Link href={BECOME_SELLER_PATH} />}
+      >
+        <Store data-icon="inline-start" />
+        Become a seller
+      </Button>
+    </OverviewPlaceholder>
   )
 }
