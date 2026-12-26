@@ -1,7 +1,7 @@
 import { Camera, ClipboardCheck, Lightbulb, Tag } from "lucide-react"
 
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs"
-import { SELLER_HOME } from "@/lib/seller"
+import { SELLER_HOME, SELLER_LISTINGS_PATH } from "@/lib/seller"
 
 const TIPS = [
   {
@@ -34,6 +34,7 @@ export function ListingEditorShell({
 }) {
   const crumbs: Crumb[] = [
     { label: "Seller dashboard", href: SELLER_HOME },
+    { label: "My listings", href: SELLER_LISTINGS_PATH },
     { label: current },
   ]
 

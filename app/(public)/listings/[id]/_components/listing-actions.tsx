@@ -4,6 +4,7 @@ import { Info, ShoppingBag } from "lucide-react"
 import { WishlistButton } from "@/components/listings/wishlist-button"
 import { Button } from "@/components/ui/button"
 import { isPurchasable, type ListingDetails } from "@/lib/listings"
+import { SELLER_LISTINGS_PATH } from "@/lib/seller"
 import type { UserRole } from "@/lib/validations/auth"
 
 export type Viewer = { id: string; role: UserRole } | null
@@ -59,7 +60,7 @@ export function ListingActions({
           variant="outline"
           className="h-11 w-full"
           nativeButton={false}
-          render={<Link href="/dashboard/seller/listings" />}
+          render={<Link href={SELLER_LISTINGS_PATH} />}
         >
           Manage your listings
         </Button>

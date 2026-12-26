@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { requireApprovedSeller } from "@/lib/dal"
 import { getMyListing } from "@/lib/data/seller-listings"
 import type { SellerListing } from "@/lib/listings"
-import { SELLER_HOME } from "@/lib/seller"
+import { SELLER_LISTINGS_PATH } from "@/lib/seller"
 import { cn } from "@/lib/utils"
 
 import { CategoryGate } from "../../_components/category-gate"
@@ -85,8 +85,11 @@ export default async function EditListingPage({
         title="Sold listings can’t be edited"
         description={`“${listing.title}” has been bought, so its details are locked to match the order.`}
       >
-        <Button nativeButton={false} render={<Link href={SELLER_HOME} />}>
-          Back to dashboard
+        <Button
+          nativeButton={false}
+          render={<Link href={SELLER_LISTINGS_PATH} />}
+        >
+          Back to my listings
         </Button>
       </StatusMessage>
     )

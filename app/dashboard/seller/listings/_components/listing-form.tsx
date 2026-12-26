@@ -38,7 +38,7 @@ import {
   type ListingCondition,
   type SellerListing,
 } from "@/lib/listings"
-import { SELLER_HOME } from "@/lib/seller"
+import { SELLER_LISTINGS_PATH } from "@/lib/seller"
 import {
   LISTING_DESCRIPTION_MAX,
   LISTING_IMAGE_MAX_BYTES,
@@ -188,7 +188,7 @@ export function ListingForm({
       description:
         "Our team will review it, usually within a day. We’ll let you know when it’s live.",
     })
-    router.push(SELLER_HOME)
+    router.push(SELLER_LISTINGS_PATH)
     router.refresh()
   }
 
@@ -448,7 +448,7 @@ export function ListingForm({
           variant="ghost"
           size="lg"
           nativeButton={false}
-          render={<Link href={SELLER_HOME} />}
+          render={<Link href={SELLER_LISTINGS_PATH} />}
         >
           Cancel
         </Button>

@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Plus, Store } from "lucide-react"
+import { Package, Plus, Store } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { requireApprovedSeller } from "@/lib/dal"
-import { NEW_LISTING_PATH } from "@/lib/seller"
+import { NEW_LISTING_PATH, SELLER_LISTINGS_PATH } from "@/lib/seller"
 
 import { OverviewPlaceholder } from "../_components/overview-placeholder"
 
@@ -27,6 +27,15 @@ export default async function SellerDashboardPage() {
       >
         <Plus data-icon="inline-start" />
         List an item
+      </Button>
+      <Button
+        size="lg"
+        variant="outline"
+        nativeButton={false}
+        render={<Link href={SELLER_LISTINGS_PATH} />}
+      >
+        <Package data-icon="inline-start" />
+        My listings
       </Button>
     </OverviewPlaceholder>
   )
