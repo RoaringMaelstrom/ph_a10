@@ -1,0 +1,63 @@
+import { z } from "zod"
+
+/**
+ * Auth validation shared by the register/login forms and the BetterAuth
+ * server hooks, so the same rules apply on both sides.
+ */
+
+export const ACCOUNT_TYPES = ["buy", "sell"] as const
+export type AccountType = (typeof ACCOUNT_TYPES)[number]
+
+export const USER_ROLES = ["user", "seller", "admin"] as const
+export type UserRole = (typeof USER_ROLES)[number]
+
+export const SELLER_STATUSES = ["pending", "approved", "rejected"] as const
+export type SellerStatus = (typeof SELLER_STATUSES)[number]
+
+export const PASSWORD_MIN_LENGTH = 6
+export const PASSWORD_MAX_LENGTH = 128
+
+export const passwordSchema = z
+  .string()
+  .min(
+    PASSWORD_MIN_LENGTH,
+    `Password must be at least ${PASSWORD_MIN_LENGTH} characters`
+  )
+  .max(
+    PASSWORD_MAX_LENGTH,
+    `Password must be at most ${PASSWORD_MAX_LENGTH} characters`
+  )
+  .regex(/[A-Z]/, "Password needs at least one uppercase letter")
+  .regex(/[a-z]/, "Password needs at least one lowercase letter")
+
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("Enter a valid email address"))
+
+export const accountTypeSchema = z.enum(ACCOUNT_TYPES, {
+  error: "Choose whether you want to buy or sell",
+})
+
+/** What the server accepts on POST /api/auth/sign-up/email. */
+export const signUpBodySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(60, "Name must be at most 60 characters"),
+  email: emailSchema,
+  password: passwordSchema,
+  image: z.url("Profile image must be a valid URL").optional().nullable(),
+  accountType: accountTypeSchema,
+})
+
+export type SignUpBody = z.infer<typeof signUpBodySchema>
+
+export const signInBodySchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Enter your password"),
+})
+
+export type SignInBody = z.infer<typeof signInBodySchema>

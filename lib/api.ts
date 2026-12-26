@@ -8,8 +8,9 @@
  * Failures are thrown as ApiError so callers (and TanStack Query) can catch
  * them in one place and show a toast.
  *
- * Auth (Phase 2): browser calls get a BetterAuth JWT through the registered
- * token getter; server calls pass `token` explicitly.
+ * Auth: with `auth: true`, browser calls get a BetterAuth JWT through the
+ * token getter registered in components/providers.tsx. Server calls pass the
+ * token string from lib/session.ts `getApiToken()` as `auth`.
  */
 
 const API_URL = (
@@ -54,7 +55,7 @@ export type QueryParams = Record<string, QueryValue | QueryValue[]>
 type TokenGetter = () => Promise<string | null>
 let tokenGetter: TokenGetter | null = null
 
-/** Registered once on the client (Phase 2) to supply the BetterAuth JWT. */
+/** Registered once in the browser to supply the BetterAuth JWT. */
 export function setTokenGetter(getter: TokenGetter | null) {
   tokenGetter = getter
 }

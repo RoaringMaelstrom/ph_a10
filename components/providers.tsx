@@ -9,7 +9,14 @@ import {
 
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
-import { ApiError } from "@/lib/api"
+import { ApiError, setTokenGetter } from "@/lib/api"
+import { getAuthToken } from "@/lib/auth-client"
+
+// Browser API calls made with `auth: true` get a BetterAuth JWT. On the
+// server, pass the token explicitly (see lib/session.ts getApiToken).
+if (typeof window !== "undefined") {
+  setTokenGetter(getAuthToken)
+}
 
 function makeQueryClient() {
   return new QueryClient({
