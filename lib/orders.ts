@@ -1,4 +1,4 @@
-import type { ListingCondition } from "@/lib/listings"
+import type { ListingCondition, RawSearchParams } from "@/lib/listings"
 
 /** Orders and payments as the Express API returns them (S10/S11). */
 
@@ -27,12 +27,23 @@ export type OrderListing = {
   image: string | null
   price: number
   condition?: ListingCondition | null
+  /** True once the seller deleted the listing; its page is gone. */
+  isDeleted?: boolean
 }
 
 export type OrderSeller = {
   _id: string
   name: string
   businessName?: string | null
+  image?: string | null
+}
+
+/** The buyer's review of an order, once they've left one. */
+export type OrderReview = {
+  _id: string
+  rating: number
+  comment: string
+  createdAt: string
 }
 
 /** `POST /orders` and `GET /orders/:id`. */
@@ -47,6 +58,16 @@ export type Order = {
   shippingAddress: ShippingAddress
   createdAt: string
   updatedAt: string
+  /** When each step happened, for the timeline. Order reads only. */
+  paidAt?: string | null
+  shippedAt?: string | null
+  deliveredAt?: string | null
+  cancelledAt?: string | null
+  refundedAt?: string | null
+  /** Order reads only: null until the buyer reviews the order. */
+  review?: OrderReview | null
+  /** `GET /orders/:id` only: the payment, once there is one. */
+  payment?: Payment | null
 }
 
 /** A payment record, written once Stripe confirms the charge. */
@@ -94,14 +115,16 @@ export function checkoutPath(listingId: string, orderId?: string): string {
   return orderId ? `${path}?order=${orderId}` : path
 }
 
+export const BUYER_HOME = "/dashboard/user"
+export const BUYER_ORDERS_PATH = "/dashboard/user/orders"
+export const SELLER_PURCHASES_PATH = "/dashboard/seller/purchases"
+
 /**
  * A buyer's orders live under their own dashboard: sellers see what they
  * bought as "purchases", next to their sales.
  */
 export function ordersPathFor(role: string | null | undefined): string {
-  return role === "seller"
-    ? "/dashboard/seller/purchases"
-    : "/dashboard/user/orders"
+  return role === "seller" ? SELLER_PURCHASES_PATH : BUYER_ORDERS_PATH
 }
 
 export function orderPathFor(
@@ -109,4 +132,107 @@ export function orderPathFor(
   orderId: string
 ): string {
   return `${ordersPathFor(role)}/${orderId}`
+}
+
+// --------------------------------------------------------- Buyer actions
+
+/** Unpaid orders can still be paid for, or cancelled. */
+export function canPay(order: Order): boolean {
+  return order.status === "pending" && order.paymentStatus !== "paid"
+}
+
+/** The buyer confirms the delivery once the seller has shipped. */
+export function canMarkDelivered(order: Order): boolean {
+  return order.status === "shipped"
+}
+
+/** One review per order, after delivery. */
+export function canReview(order: Order): boolean {
+  return order.status === "delivered" && !order.review
+}
+
+/** Paid (or since refunded) orders have a receipt. */
+export function hasReceipt(order: Order): boolean {
+  return order.paymentStatus === "paid" || order.paymentStatus === "refunded"
+}
+
+/** The seller's shop name if they have one, else their own name. */
+export function sellerDisplayName(order: Order): string | null {
+  return order.seller?.businessName || order.seller?.name || null
+}
+
+// ------------------------------------------------------------ Order lists
+
+/**
+ * Status tabs on a buyer's order list. Each sends its statuses to the API
+ * as a comma-separated `status` (see docs/SERVER_COMMITS.md, S10).
+ */
+export const BUYER_ORDER_TABS = [
+  { value: "all", label: "All", statuses: [] },
+  { value: "to-pay", label: "To pay", statuses: ["pending"] },
+  {
+    value: "in-progress",
+    label: "In progress",
+    statuses: ["confirmed", "shipped"],
+  },
+  { value: "delivered", label: "Delivered", statuses: ["delivered"] },
+  {
+    value: "cancelled",
+    label: "Cancelled",
+    statuses: ["cancelled", "refunded"],
+  },
+] as const satisfies readonly {
+  value: string
+  label: string
+  statuses: readonly OrderStatus[]
+}[]
+
+export type BuyerOrdersTab = (typeof BUYER_ORDER_TABS)[number]["value"]
+
+export type BuyerOrdersFilters = { status: BuyerOrdersTab; page: number }
+
+export const ORDERS_PER_PAGE = 10
+const MAX_PAGE = 1000
+
+function pick(value: string | string[] | undefined): string | undefined {
+  return (Array.isArray(value) ? value[0] : value)?.trim()
+}
+
+/** A `?page=` value, clamped; 1 when missing or not a number. */
+export function parsePage(value: string | string[] | undefined): number {
+  const page = pick(value)
+  return page && /^\d+$/.test(page)
+    ? Math.min(Math.max(Number(page), 1), MAX_PAGE)
+    : 1
+}
+
+/** searchParams → filters. Never throws; bad values fall back to defaults. */
+export function parseBuyerOrdersFilters(
+  params: RawSearchParams
+): BuyerOrdersFilters {
+  const statusParam = pick(params.status)
+  const status =
+    BUYER_ORDER_TABS.find((tab) => tab.value === statusParam)?.value ?? "all"
+  return { status, page: parsePage(params.page) }
+}
+
+/** The statuses a tab covers, for the API; undefined for "all". */
+export function tabStatuses(tab: BuyerOrdersTab): string | undefined {
+  const statuses = BUYER_ORDER_TABS.find((item) => item.value === tab)
+    ?.statuses as readonly OrderStatus[] | undefined
+  return statuses?.length ? statuses.join(",") : undefined
+}
+
+/** `<basePath>?status=…&page=…`, leaving out defaults. */
+export function buyerOrdersHref(
+  basePath: string,
+  filters: Partial<BuyerOrdersFilters>
+): string {
+  const params = new URLSearchParams()
+  if (filters.status && filters.status !== "all") {
+    params.set("status", filters.status)
+  }
+  if (filters.page && filters.page > 1) params.set("page", String(filters.page))
+  const qs = params.toString()
+  return qs ? `${basePath}?${qs}` : basePath
 }

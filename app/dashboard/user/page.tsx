@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Search, ShoppingBag, Store } from "lucide-react"
+import { Search, ShoppingBag, Star, Store } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { requireRole } from "@/lib/dal"
+import { BUYER_ORDERS_PATH } from "@/lib/orders"
+import { MY_REVIEWS_PATH } from "@/lib/reviews"
 import { BECOME_SELLER_PATH } from "@/lib/seller-application"
 
 import { OverviewPlaceholder } from "../_components/overview-placeholder"
@@ -23,6 +25,24 @@ export default async function UserDashboardPage() {
       <Button size="lg" nativeButton={false} render={<Link href="/listings" />}>
         <Search data-icon="inline-start" />
         Browse listings
+      </Button>
+      <Button
+        size="lg"
+        variant="outline"
+        nativeButton={false}
+        render={<Link href={BUYER_ORDERS_PATH} />}
+      >
+        <ShoppingBag data-icon="inline-start" />
+        My orders
+      </Button>
+      <Button
+        size="lg"
+        variant="outline"
+        nativeButton={false}
+        render={<Link href={MY_REVIEWS_PATH} />}
+      >
+        <Star data-icon="inline-start" />
+        My reviews
       </Button>
       <Button
         size="lg"

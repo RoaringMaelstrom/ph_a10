@@ -10,6 +10,7 @@ import {
   Settings,
   Shapes,
   ShoppingBag,
+  Star,
   Store,
   Users,
   type LucideIcon,
@@ -142,6 +143,7 @@ export function accountMenuFor(user: {
           label: "My Orders",
           icon: ShoppingBag,
         },
+        { href: "/dashboard/user/reviews", label: "My Reviews", icon: Star },
         { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart },
         {
           href: "/dashboard/user/profile",

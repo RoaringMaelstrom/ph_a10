@@ -1,9 +1,14 @@
 import "server-only"
 
-import { api, ApiError } from "@/lib/api"
+import { cache } from "react"
+
+import { api, ApiError, type PaginationMeta } from "@/lib/api"
 import { isObjectId } from "@/lib/listings"
 import {
   isCheckoutSessionId,
+  ORDERS_PER_PAGE,
+  tabStatuses,
+  type BuyerOrdersFilters,
   type Order,
   type PaymentVerification,
 } from "@/lib/orders"
@@ -20,8 +25,11 @@ async function requireToken(): Promise<string> {
   return token
 }
 
-/** One of the user's orders, or null when it isn't theirs or doesn't exist. */
-export async function getOrder(id: string): Promise<Order | null> {
+/**
+ * One of the user's orders, or null when it isn't theirs or doesn't exist.
+ * Cached per request, so a page and its metadata share one call.
+ */
+export const getOrder = cache(async (id: string): Promise<Order | null> => {
   if (!isObjectId(id)) return null
   const token = await requireToken()
   try {
@@ -30,6 +38,32 @@ export async function getOrder(id: string): Promise<Order | null> {
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null
     throw error
+  }
+})
+
+export type BuyerOrdersPage = { orders: Order[]; meta: PaginationMeta }
+
+/** A page of the orders the signed-in user placed, newest first. */
+export async function getMyOrders(
+  filters: BuyerOrdersFilters
+): Promise<BuyerOrdersPage> {
+  const token = await requireToken()
+  const { data, meta } = await api.get<Order[]>("/orders/mine", {
+    auth: token,
+    query: {
+      status: tabStatuses(filters.status),
+      page: filters.page,
+      limit: ORDERS_PER_PAGE,
+    },
+  })
+  return {
+    orders: data,
+    meta: meta ?? {
+      page: filters.page,
+      limit: ORDERS_PER_PAGE,
+      total: data.length,
+      totalPages: data.length ? 1 : 0,
+    },
   }
 }
 
