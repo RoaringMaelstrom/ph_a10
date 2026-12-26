@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
-import type { OrderStatus, PaymentStatus } from "@/lib/admin"
+import type { OrderStatus, PaymentStatus } from "@/lib/orders"
 import { cn } from "@/lib/utils"
 
 type Tone = { label: string; icon: LucideIcon; className: string }

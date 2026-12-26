@@ -6,7 +6,7 @@ import { toast } from "sonner"
 
 import { signOut } from "@/lib/auth-client"
 
-const PROTECTED_PREFIXES = ["/dashboard", "/checkout"]
+const PROTECTED_PREFIXES = ["/dashboard", "/checkout", "/payment"]
 
 /**
  * Logs out, then leaves protected pages for the home page; on public pages

@@ -31,3 +31,19 @@ export function formatDate(value: string | Date): string {
   const date = typeof value === "string" ? new Date(value) : value
   return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date)
 }
+
+/** "27 Dec 2026, 3:45 pm", in Bangladesh time like `formatDate`. */
+const dateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Dhaka",
+})
+
+export function formatDateTime(value: string | Date): string {
+  const date = typeof value === "string" ? new Date(value) : value
+  return Number.isNaN(date.getTime()) ? "—" : dateTimeFormatter.format(date)
+}

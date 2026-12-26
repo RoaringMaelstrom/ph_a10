@@ -23,6 +23,19 @@ export function normalizeBdPhone(value: string): string {
   return digits
 }
 
+/** A required Bangladeshi mobile number, normalised to `01XXXXXXXXX`. */
+export function bdMobileSchema(requiredMessage: string) {
+  return z
+    .string()
+    .trim()
+    .min(1, requiredMessage)
+    .transform(normalizeBdPhone)
+    .refine(
+      (value) => BD_MOBILE.test(value),
+      "Enter a Bangladeshi mobile number, e.g. 01712 345678"
+    )
+}
+
 const documentSchema = z
   .custom<SellerDocumentItem | null>()
   .superRefine((item, ctx) => {
@@ -63,15 +76,7 @@ export const sellerApplicationFormSchema = z
         BUSINESS_DESCRIPTION_MAX,
         `Keep it under ${BUSINESS_DESCRIPTION_MAX} characters`
       ),
-    phone: z
-      .string()
-      .trim()
-      .min(1, "Enter a mobile number we can reach you on")
-      .transform(normalizeBdPhone)
-      .refine(
-        (value) => BD_MOBILE.test(value),
-        "Enter a Bangladeshi mobile number, e.g. 01712 345678"
-      ),
+    phone: bdMobileSchema("Enter a mobile number we can reach you on"),
     document: documentSchema,
     confirm: z
       .boolean()

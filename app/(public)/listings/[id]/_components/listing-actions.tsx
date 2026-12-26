@@ -4,6 +4,7 @@ import { Info, ShoppingBag } from "lucide-react"
 import { WishlistButton } from "@/components/listings/wishlist-button"
 import { Button } from "@/components/ui/button"
 import { isPurchasable, type ListingDetails } from "@/lib/listings"
+import { checkoutPath } from "@/lib/orders"
 import { SELLER_LISTINGS_PATH } from "@/lib/seller"
 import type { UserRole } from "@/lib/validations/auth"
 
@@ -84,7 +85,7 @@ export function ListingActions({
           size="lg"
           className="h-11 flex-1 text-base"
           nativeButton={false}
-          render={<Link href={`/checkout/${listing._id}`} prefetch={false} />}
+          render={<Link href={checkoutPath(listing._id)} prefetch={false} />}
         >
           <ShoppingBag data-icon="inline-start" aria-hidden="true" />
           Buy now

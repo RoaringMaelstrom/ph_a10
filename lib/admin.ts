@@ -14,6 +14,7 @@ import type {
   RawSearchParams,
 } from "@/lib/listings"
 import { isCategorySlug, isObjectId } from "@/lib/listings"
+import type { OrderStatus, PaymentStatus } from "@/lib/orders"
 import type { SellerApplication } from "@/lib/seller-application"
 import type { SellerStatus, UserRole } from "@/lib/validations/auth"
 
@@ -69,11 +70,6 @@ export type AdminSeller = AdminUser & {
   application: SellerApplication | null
   stats: SellerStats
 }
-
-export type OrderStatus =
-  "pending" | "confirmed" | "shipped" | "delivered" | "cancelled" | "refunded"
-
-export type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded"
 
 /** A recent order on the user details page. */
 export type AdminOrderSummary = {
