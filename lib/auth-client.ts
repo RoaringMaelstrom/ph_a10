@@ -1,10 +1,8 @@
-import {
-  inferAdditionalFields,
-  jwtClient,
-} from "better-auth/client/plugins"
+import { inferAdditionalFields, jwtClient } from "better-auth/client/plugins"
 import { createAuthClient } from "better-auth/react"
 
 import type { auth } from "@/lib/auth"
+import type { SignUpBody } from "@/lib/validations/auth"
 
 /** Paths that change who is signed in, so a cached API token must be dropped. */
 const IDENTITY_CHANGING_PATHS = [
@@ -29,6 +27,23 @@ export const authClient = createAuthClient({
 })
 
 export const { useSession, signIn, signUp, signOut } = authClient
+
+/**
+ * Email sign-up with the Buy/Sell choice. `accountType` is not a stored user
+ * field (the server's user.create hook maps it to role + sellerStatus), so
+ * BetterAuth's inferred body type doesn't list it.
+ */
+export function signUpWithEmail(body: SignUpBody) {
+  type Body = Parameters<typeof authClient.signUp.email>[0]
+  const payload: Body & Pick<SignUpBody, "accountType"> = {
+    name: body.name,
+    email: body.email,
+    password: body.password,
+    image: body.image ?? undefined,
+    accountType: body.accountType,
+  }
+  return authClient.signUp.email(payload)
+}
 
 /* ------------------------------------------------------------------ */
 /* JWT for the Express API                                             */

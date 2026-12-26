@@ -1,5 +1,10 @@
 import { z } from "zod"
 
+import {
+  imageFileSchema,
+  PROFILE_IMAGE_MAX_BYTES,
+} from "@/lib/validations/image"
+
 /**
  * Auth validation shared by the register/login forms and the BetterAuth
  * server hooks, so the same rules apply on both sides.
@@ -54,6 +59,44 @@ export const signUpBodySchema = z.object({
 })
 
 export type SignUpBody = z.infer<typeof signUpBodySchema>
+
+/**
+ * The register form: the sign-up body plus fields that never leave the
+ * browser as-is (password confirmation, and the photo, which is uploaded to
+ * Cloudinary and sent as a URL).
+ */
+export const registerFormSchema = signUpBodySchema
+  .omit({ image: true })
+  .extend({
+    confirmPassword: z.string().min(1, "Confirm your password"),
+    image: imageFileSchema(PROFILE_IMAGE_MAX_BYTES).optional(),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords don't match",
+  })
+
+export type RegisterFormInput = z.input<typeof registerFormSchema>
+export type RegisterFormValues = z.output<typeof registerFormSchema>
+
+/** Live checklist shown under the password field. */
+export const PASSWORD_RULES = [
+  {
+    id: "length",
+    label: `At least ${PASSWORD_MIN_LENGTH} characters`,
+    test: (value: string) => value.length >= PASSWORD_MIN_LENGTH,
+  },
+  {
+    id: "upper",
+    label: "One uppercase letter",
+    test: (value: string) => /[A-Z]/.test(value),
+  },
+  {
+    id: "lower",
+    label: "One lowercase letter",
+    test: (value: string) => /[a-z]/.test(value),
+  },
+] as const
 
 export const signInBodySchema = z.object({
   email: emailSchema,

@@ -1,0 +1,44 @@
+import { z } from "zod"
+
+/** Image rules shared by every uploader (profile photo, listings, documents). */
+
+export const IMAGE_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const
+export const IMAGE_ACCEPT = IMAGE_MIME_TYPES.join(",")
+
+export const PROFILE_IMAGE_MAX_BYTES = 2 * 1024 * 1024 // 2 MB
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, "")} MB`
+}
+
+/** Returns an error message, or null when the file is acceptable. */
+export function checkImageFile(file: File, maxBytes: number): string | null {
+  if (!(IMAGE_MIME_TYPES as readonly string[]).includes(file.type)) {
+    return "Use a JPG, PNG or WebP image"
+  }
+  if (file.size > maxBytes) {
+    return `Image must be ${formatBytes(maxBytes)} or smaller`
+  }
+  return null
+}
+
+/**
+ * zod schema for a picked image File. Guarded with a runtime check so the
+ * module can also be imported where `File` is unavailable.
+ */
+export function imageFileSchema(maxBytes: number) {
+  return z
+    .custom<File>(
+      (value) => typeof File !== "undefined" && value instanceof File,
+      "Choose an image file"
+    )
+    .superRefine((file, ctx) => {
+      const problem = checkImageFile(file, maxBytes)
+      if (problem) ctx.addIssue({ code: "custom", message: problem })
+    })
+}
