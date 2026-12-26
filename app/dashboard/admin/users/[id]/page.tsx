@@ -19,6 +19,7 @@ import {
   adminSellersHref,
   ADMIN_USERS_PATH,
   sellerListingsHref,
+  userOrdersHref,
   type AdminUserDetails,
 } from "@/lib/admin"
 import { getAdminUser } from "@/lib/data/admin"
@@ -340,6 +341,7 @@ export default async function AdminUserPage({
         orders={user.orders}
         emptyIcon={ShoppingBag}
         emptyText={`${user.name} hasn’t bought anything yet.`}
+        allHref={userOrdersHref(user.email)}
       />
       {isSeller && (
         <OrdersTable
@@ -349,6 +351,7 @@ export default async function AdminUserPage({
           orders={user.sales}
           emptyIcon={Store}
           emptyText="No sales yet."
+          allHref={userOrdersHref(user.email)}
         />
       )}
     </div>

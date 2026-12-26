@@ -1,6 +1,6 @@
 /**
  * Admin moderation: routes, API types and the URL contract of the users,
- * sellers and listings pages. Every filter lives in the query string so a
+ * sellers, listings, orders and transactions pages. Every filter lives in the query string so a
  * view can be shared, bookmarked and navigated with back/forward. Parsing is
  * tolerant (bad values fall back to defaults) and hrefs leave defaults out.
  *
@@ -14,7 +14,7 @@ import type {
   RawSearchParams,
 } from "@/lib/listings"
 import { isCategorySlug, isObjectId } from "@/lib/listings"
-import type { OrderStatus, PaymentStatus } from "@/lib/orders"
+import type { Order, OrderStatus, PaymentStatus } from "@/lib/orders"
 import type { SellerApplication } from "@/lib/seller-application"
 import type { SellerStatus, UserRole } from "@/lib/validations/auth"
 
@@ -23,9 +23,15 @@ export const ADMIN_USERS_PATH = `${ADMIN_HOME}/users`
 export const ADMIN_SELLERS_PATH = `${ADMIN_HOME}/sellers`
 export const ADMIN_LISTINGS_PATH = `${ADMIN_HOME}/listings`
 export const ADMIN_CATEGORIES_PATH = `${ADMIN_HOME}/categories`
+export const ADMIN_ORDERS_PATH = `${ADMIN_HOME}/orders`
+export const ADMIN_TRANSACTIONS_PATH = `${ADMIN_HOME}/transactions`
 
 export function adminUserPath(id: string): string {
   return `${ADMIN_USERS_PATH}/${id}`
+}
+
+export function adminOrderPath(id: string): string {
+  return `${ADMIN_ORDERS_PATH}/${id}`
 }
 
 /** Rows per page on every admin table. */
@@ -413,4 +419,203 @@ export function inCategoryView(
   if (view === "active") return category.isActive
   if (view === "hidden") return !category.isActive
   return true
+}
+
+// ------------------------------------------------------------------ Orders
+
+/**
+ * Item of `GET /admin/orders` and `GET /admin/orders/:id` (S10/S11): any
+ * buyer's order, with `buyer` and `seller` (emails included). The details
+ * read adds `payment` and, once refunded, the admin's reason.
+ */
+export type AdminOrder = Order & { refundReason?: string | null }
+
+export const ADMIN_ORDER_VIEWS = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "Awaiting payment" },
+  { value: "confirmed", label: "To ship" },
+  { value: "shipped", label: "Shipped" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "refunded", label: "Refunded" },
+] as const satisfies readonly { value: OrderStatus | "all"; label: string }[]
+
+export type AdminOrderView = (typeof ADMIN_ORDER_VIEWS)[number]["value"]
+
+export const ADMIN_PAYMENT_FILTERS = [
+  { value: "all", label: "Any payment" },
+  { value: "paid", label: "Paid" },
+  { value: "unpaid", label: "Unpaid" },
+  { value: "failed", label: "Payment failed" },
+  { value: "refunded", label: "Refunded" },
+] as const satisfies readonly { value: PaymentStatus | "all"; label: string }[]
+
+export type AdminPaymentFilter = (typeof ADMIN_PAYMENT_FILTERS)[number]["value"]
+
+export type AdminOrdersFilters = {
+  /** Order id, its 8-character reference, or a buyer's/seller's name or email. */
+  q?: string
+  status: AdminOrderView
+  payment: AdminPaymentFilter
+  /** Placed on or after this day, `YYYY-MM-DD`. */
+  from?: string
+  /** Placed on or before this day, `YYYY-MM-DD`. */
+  to?: string
+  page: number
+}
+
+/** A real calendar day as `YYYY-MM-DD`, else undefined. */
+function parseDay(value: string | string[] | undefined): string | undefined {
+  const raw = pick(value)
+  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return undefined
+  const date = new Date(`${raw}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(raw)
+    ? raw
+    : undefined
+}
+
+export function parseAdminOrdersFilters(
+  params: RawSearchParams
+): AdminOrdersFilters {
+  let from = parseDay(params.from)
+  let to = parseDay(params.to)
+  // A range typed backwards still means the days between the two.
+  if (from && to && from > to) [from, to] = [to, from]
+  return {
+    q: parseQuery(params.q),
+    status: oneOf(ADMIN_ORDER_VIEWS, params.status, "all"),
+    payment: oneOf(ADMIN_PAYMENT_FILTERS, params.payment, "all"),
+    from,
+    to,
+    page: parsePage(params.page),
+  }
+}
+
+export function adminOrdersHref(
+  filters: AdminOrdersFilters,
+  patch: Partial<AdminOrdersFilters> = {}
+): string {
+  const next = { ...filters, page: 1, ...patch }
+  return hrefWith(ADMIN_ORDERS_PATH, {
+    q: next.q,
+    status: next.status !== "all" && next.status,
+    payment: next.payment !== "all" && next.payment,
+    from: next.from,
+    to: next.to,
+    page: next.page > 1 && next.page,
+  })
+}
+
+/** Every order placed by, or sold by, one account. */
+export function userOrdersHref(query: string): string {
+  return hrefWith(ADMIN_ORDERS_PATH, { q: query })
+}
+
+/** Query for `GET /admin/orders`. Days are Bangladesh time (UTC+6). */
+export function adminOrdersApiQuery(filters: AdminOrdersFilters) {
+  return {
+    q: filters.q?.replace(/^#/, ""),
+    status: filters.status === "all" ? undefined : filters.status,
+    paymentStatus: filters.payment === "all" ? undefined : filters.payment,
+    from: filters.from,
+    to: filters.to,
+    page: filters.page,
+    limit: ADMIN_PAGE_SIZE,
+  }
+}
+
+// ------------------------------------------------------------ Transactions
+
+export type TransactionStatus = "pending" | "paid" | "failed" | "refunded"
+
+/** Item of `GET /admin/payments` (S11): one payment attempt. */
+export type AdminTransaction = {
+  _id: string
+  /** `TXN-YYYYMMDD-XXXXXX`. */
+  transactionId: string
+  orderId: string
+  amount: number
+  currency: string
+  /** Stripe's payment method type, e.g. `card`. */
+  method: string
+  status: TransactionStatus
+  createdAt: string
+  /** The listing title as ordered. */
+  listingTitle: string | null
+  buyer: { _id: string; name: string; email?: string | null } | null
+  seller: {
+    _id: string
+    name: string
+    businessName?: string | null
+  } | null
+}
+
+/** `GET /admin/payments/summary` (S11), all amounts in Taka. */
+export type PaymentsSummary = {
+  /** Paid and not refunded, all time. */
+  revenue: number
+  paidCount: number
+  refundedAmount: number
+  refundedCount: number
+  /** Paid and not refunded since the 1st of this month (Bangladesh time). */
+  monthRevenue: number
+  monthCount: number
+  failedCount: number
+}
+
+export const ADMIN_TRANSACTION_VIEWS = [
+  { value: "all", label: "All" },
+  { value: "paid", label: "Paid" },
+  { value: "refunded", label: "Refunded" },
+  { value: "failed", label: "Failed" },
+] as const satisfies readonly {
+  value: TransactionStatus | "all"
+  label: string
+}[]
+
+export type AdminTransactionView =
+  (typeof ADMIN_TRANSACTION_VIEWS)[number]["value"]
+
+export type AdminTransactionsFilters = {
+  /** Transaction id, order id or reference, or a buyer's/seller's name. */
+  q?: string
+  status: AdminTransactionView
+  page: number
+}
+
+export function parseAdminTransactionsFilters(
+  params: RawSearchParams
+): AdminTransactionsFilters {
+  return {
+    q: parseQuery(params.q),
+    status: oneOf(ADMIN_TRANSACTION_VIEWS, params.status, "all"),
+    page: parsePage(params.page),
+  }
+}
+
+export function adminTransactionsHref(
+  filters: AdminTransactionsFilters,
+  patch: Partial<AdminTransactionsFilters> = {}
+): string {
+  const next = { ...filters, page: 1, ...patch }
+  return hrefWith(ADMIN_TRANSACTIONS_PATH, {
+    q: next.q,
+    status: next.status !== "all" && next.status,
+    page: next.page > 1 && next.page,
+  })
+}
+
+export function adminTransactionsApiQuery(filters: AdminTransactionsFilters) {
+  return {
+    q: filters.q?.replace(/^#/, ""),
+    status: filters.status === "all" ? undefined : filters.status,
+    page: filters.page,
+    limit: ADMIN_PAGE_SIZE,
+  }
+}
+
+/** `card` → "Card". Stripe's method types are lowercase words. */
+export function paymentMethodLabel(method: string): string {
+  const words = method.replace(/_/g, " ").trim()
+  return words ? words[0].toUpperCase() + words.slice(1) : "Unknown"
 }

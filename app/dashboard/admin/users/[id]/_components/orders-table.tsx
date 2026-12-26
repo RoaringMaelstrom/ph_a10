@@ -7,7 +7,11 @@ import {
   OrderStatusBadge,
   PaymentStatusBadge,
 } from "@/components/orders/order-status-badge"
-import { adminUserPath, type AdminOrderSummary } from "@/lib/admin"
+import {
+  adminOrderPath,
+  adminUserPath,
+  type AdminOrderSummary,
+} from "@/lib/admin"
 import { formatDate, formatPrice } from "@/lib/format"
 
 function Item({ order }: { order: AdminOrderSummary }) {
@@ -17,9 +21,12 @@ function Item({ order }: { order: AdminOrderSummary }) {
         src={order.listing?.image ?? undefined}
         className="size-12"
       />
-      <span className="line-clamp-2 font-medium whitespace-normal">
+      <Link
+        href={adminOrderPath(order._id)}
+        className="line-clamp-2 font-medium whitespace-normal underline-offset-4 hover:underline"
+      >
         {order.listing?.title ?? "Deleted listing"}
-      </span>
+      </Link>
     </div>
   )
 }
@@ -46,6 +53,7 @@ export function OrdersTable({
   orders,
   emptyIcon: EmptyIcon,
   emptyText,
+  allHref,
 }: {
   id: string
   title: string
@@ -53,6 +61,8 @@ export function OrdersTable({
   orders: AdminOrderSummary[]
   emptyIcon: LucideIcon
   emptyText: string
+  /** The full list in Manage Orders, shown once there are orders. */
+  allHref: string
 }) {
   const headingId = `${id}-heading`
 
@@ -98,9 +108,19 @@ export function OrdersTable({
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-lg font-semibold">
-        {title}
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id={headingId} className="text-lg font-semibold">
+          {title}
+        </h2>
+        {orders.length > 0 && (
+          <Link
+            href={allHref}
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            See all in orders
+          </Link>
+        )}
+      </div>
       {orders.length ? (
         <DataTable
           caption={title}

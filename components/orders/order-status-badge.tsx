@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
+import type { TransactionStatus } from "@/lib/admin"
 import type { OrderStatus, PaymentStatus } from "@/lib/orders"
 import { cn } from "@/lib/utils"
 
@@ -71,6 +72,17 @@ const PAYMENT_STATUS: Record<PaymentStatus, Tone> = {
   },
 }
 
+const TRANSACTION_STATUS: Record<TransactionStatus, Tone> = {
+  pending: {
+    label: "Pending",
+    icon: Clock,
+    className: "bg-muted text-muted-foreground",
+  },
+  paid: PAYMENT_STATUS.paid,
+  failed: { ...PAYMENT_STATUS.failed, label: "Failed" },
+  refunded: PAYMENT_STATUS.refunded,
+}
+
 function ToneBadge({ tone, className }: { tone: Tone; className?: string }) {
   const Icon = tone.icon
   return (
@@ -107,6 +119,22 @@ export function PaymentStatusBadge({
   return (
     <ToneBadge
       tone={PAYMENT_STATUS[status] ?? PAYMENT_STATUS.unpaid}
+      className={className}
+    />
+  )
+}
+
+/** A payment attempt on the admin transactions page. */
+export function TransactionStatusBadge({
+  status,
+  className,
+}: {
+  status: TransactionStatus
+  className?: string
+}) {
+  return (
+    <ToneBadge
+      tone={TRANSACTION_STATUS[status] ?? TRANSACTION_STATUS.pending}
       className={className}
     />
   )

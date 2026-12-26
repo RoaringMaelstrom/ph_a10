@@ -36,6 +36,20 @@ export type OrderSeller = {
   name: string
   businessName?: string | null
   image?: string | null
+  /** Admin reads only. */
+  email?: string | null
+}
+
+/**
+ * The buyer, on the seller's and admin's reads (null once the account is
+ * closed). The delivery phone is on the shipping address.
+ */
+export type OrderBuyer = {
+  _id: string
+  name: string
+  image?: string | null
+  /** Admin reads only. */
+  email?: string | null
 }
 
 /** The buyer's review of an order, once they've left one. */
@@ -52,6 +66,8 @@ export type Order = {
   buyerId: string
   listing: OrderListing
   seller: OrderSeller | null
+  /** Seller and admin reads only; buyers get their own id in `buyerId`. */
+  buyer?: OrderBuyer | null
   amount: number
   status: OrderStatus
   paymentStatus: PaymentStatus
@@ -118,6 +134,7 @@ export function checkoutPath(listingId: string, orderId?: string): string {
 export const BUYER_HOME = "/dashboard/user"
 export const BUYER_ORDERS_PATH = "/dashboard/user/orders"
 export const SELLER_PURCHASES_PATH = "/dashboard/seller/purchases"
+export const SELLER_SALES_PATH = "/dashboard/seller/sales"
 
 /**
  * A buyer's orders live under their own dashboard: sellers see what they
@@ -154,6 +171,38 @@ export function canReview(order: Order): boolean {
 /** Paid (or since refunded) orders have a receipt. */
 export function hasReceipt(order: Order): boolean {
   return order.paymentStatus === "paid" || order.paymentStatus === "refunded"
+}
+
+// -------------------------------------------------------- Seller actions
+
+/** Paid orders waiting for the seller to send them. */
+export function canShip(order: Order): boolean {
+  return order.status === "confirmed" && order.paymentStatus === "paid"
+}
+
+/**
+ * Sellers may also close a shipped order themselves, e.g. after handing the
+ * item over in person. The buyer is told and can still review.
+ */
+export function canSellerMarkDelivered(order: Order): boolean {
+  return order.status === "shipped"
+}
+
+// --------------------------------------------------------- Admin actions
+
+/**
+ * Admins refund paid orders that haven't been delivered (S11): Stripe pays
+ * the buyer back and the listing goes back on sale.
+ */
+export function canRefund(order: Order): boolean {
+  return (
+    order.paymentStatus === "paid" &&
+    (order.status === "confirmed" || order.status === "shipped")
+  )
+}
+
+export function buyerDisplayName(order: Order): string | null {
+  return order.buyer?.name ?? null
 }
 
 /** The seller's shop name if they have one, else their own name. */
@@ -223,10 +272,13 @@ export function tabStatuses(tab: BuyerOrdersTab): string | undefined {
   return statuses?.length ? statuses.join(",") : undefined
 }
 
-/** `<basePath>?status=…&page=…`, leaving out defaults. */
+/**
+ * `<basePath>?status=…&page=…`, leaving out defaults. Any tab set whose
+ * default is "all" (purchases and sales alike).
+ */
 export function buyerOrdersHref(
   basePath: string,
-  filters: Partial<BuyerOrdersFilters>
+  filters: { status?: string; page?: number }
 ): string {
   const params = new URLSearchParams()
   if (filters.status && filters.status !== "all") {
@@ -235,4 +287,43 @@ export function buyerOrdersHref(
   if (filters.page && filters.page > 1) params.set("page", String(filters.page))
   const qs = params.toString()
   return qs ? `${basePath}?${qs}` : basePath
+}
+
+// ------------------------------------------------------------ Seller sales
+
+/**
+ * Status tabs on the seller's sales. Sales are paid (or since refunded)
+ * orders only: unpaid ones never reach the seller (S10).
+ */
+export const SALES_TABS = [
+  { value: "all", label: "All", statuses: [] },
+  { value: "to-ship", label: "To ship", statuses: ["confirmed"] },
+  { value: "shipped", label: "Shipped", statuses: ["shipped"] },
+  { value: "delivered", label: "Delivered", statuses: ["delivered"] },
+  { value: "refunded", label: "Refunded", statuses: ["refunded"] },
+] as const satisfies readonly {
+  value: string
+  label: string
+  statuses: readonly OrderStatus[]
+}[]
+
+export type SalesTab = (typeof SALES_TABS)[number]["value"]
+
+export type SalesFilters = { status: SalesTab; page: number }
+
+export function parseSalesFilters(params: RawSearchParams): SalesFilters {
+  const statusParam = pick(params.status)
+  const status =
+    SALES_TABS.find((tab) => tab.value === statusParam)?.value ?? "all"
+  return { status, page: parsePage(params.page) }
+}
+
+export function salesTabStatuses(tab: SalesTab): string | undefined {
+  const statuses = SALES_TABS.find((item) => item.value === tab)?.statuses as
+    readonly OrderStatus[] | undefined
+  return statuses?.length ? statuses.join(",") : undefined
+}
+
+export function salesHref(filters: Partial<SalesFilters>): string {
+  return buyerOrdersHref(SELLER_SALES_PATH, filters)
 }

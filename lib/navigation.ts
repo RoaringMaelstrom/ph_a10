@@ -13,16 +13,20 @@ import {
   Star,
   Store,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react"
 
 import {
   ADMIN_CATEGORIES_PATH,
   ADMIN_LISTINGS_PATH,
+  ADMIN_ORDERS_PATH,
   ADMIN_SELLERS_PATH,
+  ADMIN_TRANSACTIONS_PATH,
   ADMIN_USERS_PATH,
 } from "@/lib/admin"
 import { dashboardPathFor } from "@/lib/auth-redirect"
+import { SELLER_PURCHASES_PATH, SELLER_SALES_PATH } from "@/lib/orders"
 import { SELLER_SUSPENDED_PATH } from "@/lib/seller"
 import { BECOME_SELLER_PATH } from "@/lib/seller-application"
 import type { SellerStatus, UserRole } from "@/lib/validations/auth"
@@ -73,10 +77,11 @@ export function accountMenuFor(user: {
           icon: ClipboardCheck,
         },
         { href: ADMIN_CATEGORIES_PATH, label: "Categories", icon: Shapes },
+        { href: ADMIN_ORDERS_PATH, label: "All Orders", icon: ReceiptText },
         {
-          href: "/dashboard/admin/orders",
-          label: "All Orders",
-          icon: ReceiptText,
+          href: ADMIN_TRANSACTIONS_PATH,
+          label: "Transactions",
+          icon: Wallet,
         },
         {
           href: "/dashboard/admin/profile",
@@ -100,8 +105,8 @@ export function accountMenuFor(user: {
                 icon: FileClock,
               },
           {
-            href: "/dashboard/seller/purchases",
-            label: "My Orders",
+            href: SELLER_PURCHASES_PATH,
+            label: "My Purchases",
             icon: ShoppingBag,
           },
           {
@@ -118,14 +123,10 @@ export function accountMenuFor(user: {
           label: "My Listings",
           icon: Package,
         },
+        { href: SELLER_SALES_PATH, label: "My Sales", icon: ClipboardList },
         {
-          href: "/dashboard/seller/sales",
-          label: "My Sales",
-          icon: ClipboardList,
-        },
-        {
-          href: "/dashboard/seller/purchases",
-          label: "My Orders",
+          href: SELLER_PURCHASES_PATH,
+          label: "My Purchases",
           icon: ShoppingBag,
         },
         {

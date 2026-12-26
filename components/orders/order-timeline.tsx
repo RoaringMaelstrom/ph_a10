@@ -28,11 +28,51 @@ type Step = {
 const isPaid = (order: Order) =>
   order.paymentStatus === "paid" || order.paymentStatus === "refunded"
 
+/** Whose page the timeline is on: the hints speak to that person. */
+export type TimelinePerspective = "buyer" | "seller" | "admin"
+
+type Hints = {
+  cancelledPaid: string
+  cancelledUnpaid: string
+  awaitingPayment: string
+  awaitingShipment: string
+  awaitingDelivery: string
+  refunded: string
+}
+
+const HINTS: Record<TimelinePerspective, Hints> = {
+  buyer: {
+    cancelledPaid: "The payment will be refunded to your card.",
+    cancelledUnpaid: "No payment was taken.",
+    awaitingPayment: "Waiting for your payment.",
+    awaitingShipment: "The seller is getting your item ready.",
+    awaitingDelivery: "On its way. Confirm here once it arrives.",
+    refunded: "The full amount went back to your card.",
+  },
+  seller: {
+    cancelledPaid: "The buyer’s payment is being refunded.",
+    cancelledUnpaid: "The buyer cancelled before paying.",
+    awaitingPayment: "Waiting for the buyer’s payment.",
+    awaitingShipment: "Pack the item, send it and mark it as shipped.",
+    awaitingDelivery: "On its way. The buyer confirms once it arrives.",
+    refunded:
+      "The buyer got their money back and the listing is on sale again.",
+  },
+  admin: {
+    cancelledPaid: "The payment is being refunded.",
+    cancelledUnpaid: "Cancelled before any payment was taken.",
+    awaitingPayment: "Waiting for the buyer to pay.",
+    awaitingShipment: "Waiting for the seller to ship.",
+    awaitingDelivery: "Waiting for the buyer to confirm delivery.",
+    refunded: "The full amount went back to the buyer’s card.",
+  },
+}
+
 /**
  * The steps an order has been through and the ones still ahead. A
  * cancelled or refunded order stops at that step instead.
  */
-function buildSteps(order: Order): Step[] {
+function buildSteps(order: Order, hints: Hints): Step[] {
   const placed: Step = {
     key: "placed",
     label: "Order placed",
@@ -50,9 +90,7 @@ function buildSteps(order: Order): Step[] {
         icon: CircleX,
         state: "stopped",
         at: order.cancelledAt ?? order.updatedAt,
-        detail: isPaid(order)
-          ? "The payment will be refunded to your card."
-          : "No payment was taken.",
+        detail: isPaid(order) ? hints.cancelledPaid : hints.cancelledUnpaid,
       },
     ]
   }
@@ -69,7 +107,7 @@ function buildSteps(order: Order): Step[] {
       icon: CreditCard,
       state: paid ? "done" : "current",
       at: paid ? (order.paidAt ?? order.payment?.createdAt) : null,
-      detail: paid ? undefined : "Waiting for your payment.",
+      detail: paid ? undefined : hints.awaitingPayment,
     },
     {
       key: "shipped",
@@ -77,11 +115,7 @@ function buildSteps(order: Order): Step[] {
       icon: Truck,
       state: shipped ? "done" : paid ? "current" : "upcoming",
       at: order.shippedAt,
-      detail: shipped
-        ? undefined
-        : paid
-          ? "The seller is getting your item ready."
-          : undefined,
+      detail: !shipped && paid ? hints.awaitingShipment : undefined,
     },
   ]
 
@@ -92,7 +126,7 @@ function buildSteps(order: Order): Step[] {
       icon: RotateCcw,
       state: "stopped",
       at: order.refundedAt ?? order.updatedAt,
-      detail: "The full amount went back to your card.",
+      detail: hints.refunded,
     })
     // Steps after a refund never happened: drop the ones still to come.
     return steps.filter((step) => step.state !== "current")
@@ -104,11 +138,7 @@ function buildSteps(order: Order): Step[] {
     icon: PackageCheck,
     state: delivered ? "done" : shipped ? "current" : "upcoming",
     at: order.deliveredAt,
-    detail: delivered
-      ? undefined
-      : shipped
-        ? "On its way. Confirm here once it arrives."
-        : undefined,
+    detail: !delivered && shipped ? hints.awaitingDelivery : undefined,
   })
   return steps
 }
@@ -123,12 +153,14 @@ const DOT: Record<StepState, string> = {
 /** Vertical order timeline: placed → paid → shipped → delivered. */
 export function OrderTimeline({
   order,
+  perspective = "buyer",
   className,
 }: {
   order: Order
+  perspective?: TimelinePerspective
   className?: string
 }) {
-  const steps = buildSteps(order)
+  const steps = buildSteps(order, HINTS[perspective])
 
   return (
     <ol className={cn("flex flex-col", className)}>

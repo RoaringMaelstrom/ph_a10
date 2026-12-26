@@ -5,16 +5,23 @@ import { cache } from "react"
 import {
   ADMIN_PAGE_SIZE,
   adminListingsApiQuery,
+  adminOrdersApiQuery,
   adminSellersApiQuery,
+  adminTransactionsApiQuery,
   adminUsersApiQuery,
   type AdminCategory,
   type AdminListing,
   type AdminListingsFilters,
+  type AdminOrder,
+  type AdminOrdersFilters,
   type AdminSeller,
   type AdminSellersFilters,
+  type AdminTransaction,
+  type AdminTransactionsFilters,
   type AdminUser,
   type AdminUserDetails,
   type AdminUsersFilters,
+  type PaymentsSummary,
 } from "@/lib/admin"
 import { api, ApiError, type PaginationMeta, type QueryParams } from "@/lib/api"
 import { isObjectId } from "@/lib/listings"
@@ -86,6 +93,43 @@ export const getAdminUser = cache(
 export async function getAdminCategories(): Promise<AdminCategory[]> {
   const token = await requireToken()
   const { data } = await api.get<AdminCategory[]>("/admin/categories", {
+    auth: token,
+  })
+  return data
+}
+
+export function getAdminOrders(filters: AdminOrdersFilters) {
+  return getPage<AdminOrder>("/admin/orders", adminOrdersApiQuery(filters))
+}
+
+/** Any order with its people and payment, or null. Cached per request. */
+export const getAdminOrder = cache(
+  async (id: string): Promise<AdminOrder | null> => {
+    if (!isObjectId(id)) return null
+    const token = await requireToken()
+    try {
+      const { data } = await api.get<AdminOrder>(`/admin/orders/${id}`, {
+        auth: token,
+      })
+      return data
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    }
+  }
+)
+
+export function getAdminTransactions(filters: AdminTransactionsFilters) {
+  return getPage<AdminTransaction>(
+    "/admin/payments",
+    adminTransactionsApiQuery(filters)
+  )
+}
+
+/** Platform-wide payment totals for the transactions page. */
+export async function getPaymentsSummary(): Promise<PaymentsSummary> {
+  const token = await requireToken()
+  const { data } = await api.get<PaymentsSummary>("/admin/payments/summary", {
     auth: token,
   })
   return data

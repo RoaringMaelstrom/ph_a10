@@ -7,16 +7,19 @@ import { isObjectId } from "@/lib/listings"
 import {
   isCheckoutSessionId,
   ORDERS_PER_PAGE,
+  salesTabStatuses,
   tabStatuses,
   type BuyerOrdersFilters,
   type Order,
   type PaymentVerification,
+  type SalesFilters,
 } from "@/lib/orders"
 import { getApiToken } from "@/lib/session"
 
 /**
- * Order and payment reads for the signed-in buyer. The API answers 404 for
- * orders and sessions that don't exist or belong to someone else.
+ * Order and payment reads for the signed-in buyer or seller. The API
+ * answers 404 for orders and sessions that don't exist or belong to
+ * someone else.
  */
 
 async function requireToken(): Promise<string> {
@@ -26,7 +29,8 @@ async function requireToken(): Promise<string> {
 }
 
 /**
- * One of the user's orders, or null when it isn't theirs or doesn't exist.
+ * One of the user's orders (as buyer or seller), or null when it isn't
+ * theirs or doesn't exist. Pages still check which side the user is on.
  * Cached per request, so a page and its metadata share one call.
  */
 export const getOrder = cache(async (id: string): Promise<Order | null> => {
@@ -43,28 +47,48 @@ export const getOrder = cache(async (id: string): Promise<Order | null> => {
 
 export type BuyerOrdersPage = { orders: Order[]; meta: PaginationMeta }
 
-/** A page of the orders the signed-in user placed, newest first. */
-export async function getMyOrders(
-  filters: BuyerOrdersFilters
+async function getOrdersPage(
+  path: string,
+  status: string | undefined,
+  page: number
 ): Promise<BuyerOrdersPage> {
   const token = await requireToken()
-  const { data, meta } = await api.get<Order[]>("/orders/mine", {
+  const { data, meta } = await api.get<Order[]>(path, {
     auth: token,
-    query: {
-      status: tabStatuses(filters.status),
-      page: filters.page,
-      limit: ORDERS_PER_PAGE,
-    },
+    query: { status, page, limit: ORDERS_PER_PAGE },
   })
   return {
     orders: data,
     meta: meta ?? {
-      page: filters.page,
+      page,
       limit: ORDERS_PER_PAGE,
       total: data.length,
       totalPages: data.length ? 1 : 0,
     },
   }
+}
+
+/** A page of the orders the signed-in user placed, newest first. */
+export function getMyOrders(
+  filters: BuyerOrdersFilters
+): Promise<BuyerOrdersPage> {
+  return getOrdersPage(
+    "/orders/mine",
+    tabStatuses(filters.status),
+    filters.page
+  )
+}
+
+/**
+ * A page of the signed-in seller's sales (paid or refunded orders for
+ * their listings), newest first, with the buyer on each.
+ */
+export function getMySales(filters: SalesFilters): Promise<BuyerOrdersPage> {
+  return getOrdersPage(
+    "/orders/sales",
+    salesTabStatuses(filters.status),
+    filters.page
+  )
 }
 
 /**
