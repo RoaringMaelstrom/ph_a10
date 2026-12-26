@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { UserAvatar } from "@/components/layout/user-avatar"
 import { Logo } from "@/components/logo"
+import { NotificationBell } from "@/components/notifications/notification-bell"
 import { requireUser } from "@/lib/dal"
 import { ROLE_LABEL } from "@/lib/navigation"
 
@@ -29,6 +30,7 @@ export default async function DashboardLayout({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo />
           <div className="flex items-center gap-3">
+            <NotificationBell userId={user.id} />
             <div className="hidden items-center gap-3 sm:flex">
               <UserAvatar name={user.name} image={user.image} />
               <div className="flex flex-col leading-tight">

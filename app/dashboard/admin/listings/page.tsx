@@ -9,8 +9,7 @@ import {
   filtersKey,
   parseAdminListingsFilters,
 } from "@/lib/admin"
-import { getAdminUser } from "@/lib/data/admin"
-import { getCategoriesOrNull } from "@/lib/data/listings"
+import { getAdminCategories, getAdminUser } from "@/lib/data/admin"
 import { requireRole } from "@/lib/dal"
 
 import { AdminPageHeader } from "../_components/admin-page-header"
@@ -27,7 +26,11 @@ export default async function AdminListingsPage({
   const filters = parseAdminListingsFilters(await searchParams)
 
   const [categories, seller] = await Promise.all([
-    getCategoriesOrNull(),
+    // Hidden categories too: their listings still need moderating.
+    getAdminCategories().catch((error) => {
+      console.error("[admin] could not load categories:", error)
+      return null
+    }),
     filters.seller
       ? getAdminUser(filters.seller).catch(() => null)
       : Promise.resolve(null),

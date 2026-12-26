@@ -102,7 +102,7 @@ export default async function EditListingPage({
       current="Edit listing"
       notice={<StatusNotice listing={listing} />}
     >
-      <CategoryGate>
+      <CategoryGate current={listing.category}>
         {(categories) => (
           <ListingForm categories={categories} listing={listing} />
         )}

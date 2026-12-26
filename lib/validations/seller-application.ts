@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import type { SingleImageItem } from "@/lib/validations/image"
+
 /** Rules for the become-a-seller form. The Express API applies the same ones. */
 
 export const BUSINESS_NAME_MIN = 2
@@ -9,16 +11,7 @@ export const BUSINESS_DESCRIPTION_MAX = 600
 export const SELLER_DOCUMENT_MAX_BYTES = 5 * 1024 * 1024 // 5 MB
 
 /** The ID document in the form: it uploads as soon as it is picked. */
-export type SellerDocumentItem = {
-  key: string
-  status: "uploading" | "done" | "error"
-  /** Cloudinary URL once uploaded (or the URL sent with an earlier application). */
-  url?: string
-  /** Local blob preview for a new pick. */
-  preview?: string
-  file?: File
-  error?: string
-}
+export type SellerDocumentItem = SingleImageItem
 
 const BD_MOBILE = /^01[3-9]\d{8}$/
 

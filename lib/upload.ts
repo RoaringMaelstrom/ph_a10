@@ -9,7 +9,8 @@ import { api, ApiError } from "@/lib/api"
  *    never pass through a Vercel function body.
  */
 
-export type UploadFolder = "avatars" | "listings" | "seller-documents"
+export type UploadFolder =
+  "avatars" | "listings" | "seller-documents" | "categories"
 
 /** Response of POST /uploads/signature (server module `uploads`). */
 export type UploadSignature = {

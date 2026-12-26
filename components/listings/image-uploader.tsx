@@ -16,6 +16,7 @@ import { uploadImage } from "@/lib/upload"
 import { cn } from "@/lib/utils"
 import {
   checkImageFile,
+  fileProblem,
   formatBytes,
   IMAGE_ACCEPT,
 } from "@/lib/validations/image"
@@ -102,7 +103,7 @@ export function ImageUploader({
     const problems: string[] = []
     for (const file of picked) {
       const problem = checkImageFile(file, maxBytes)
-      if (problem) problems.push(`${file.name}: ${problem.toLowerCase()}`)
+      if (problem) problems.push(fileProblem(file.name, problem))
       else accepted.push(file)
     }
 

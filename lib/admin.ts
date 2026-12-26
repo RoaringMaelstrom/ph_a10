@@ -21,6 +21,7 @@ export const ADMIN_HOME = "/dashboard/admin"
 export const ADMIN_USERS_PATH = `${ADMIN_HOME}/users`
 export const ADMIN_SELLERS_PATH = `${ADMIN_HOME}/sellers`
 export const ADMIN_LISTINGS_PATH = `${ADMIN_HOME}/listings`
+export const ADMIN_CATEGORIES_PATH = `${ADMIN_HOME}/categories`
 
 export function adminUserPath(id: string): string {
   return `${ADMIN_USERS_PATH}/${id}`
@@ -352,6 +353,11 @@ export function sellerListingsHref(sellerId: string): string {
   return hrefWith(ADMIN_LISTINGS_PATH, { status: "all", seller: sellerId })
 }
 
+/** All listings filed under one category, from the categories page. */
+export function categoryListingsHref(slug: string): string {
+  return hrefWith(ADMIN_LISTINGS_PATH, { status: "all", category: slug })
+}
+
 export function adminListingsApiQuery(filters: AdminListingsFilters) {
   return {
     q: filters.q,
@@ -368,4 +374,47 @@ export function adminListingsApiQuery(filters: AdminListingsFilters) {
 /** Stable Suspense key for a filter object. */
 export function filtersKey(filters: object): string {
   return JSON.stringify(filters)
+}
+
+// -------------------------------------------------------------- Categories
+
+/** Item of `GET /admin/categories` (server module S4): hidden ones too. */
+export type AdminCategory = {
+  _id: string
+  name: string
+  slug: string
+  description: string | null
+  image: string | null
+  isActive: boolean
+  /** Listings filed under it, any status (deleted ones excluded). */
+  listingCount: number
+  /** Of those, the ones live on the marketplace. */
+  liveCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export const CATEGORY_VIEWS = [
+  { value: "all", label: "All" },
+  { value: "active", label: "Shown" },
+  { value: "hidden", label: "Hidden" },
+] as const
+
+export type CategoryView = (typeof CATEGORY_VIEWS)[number]["value"]
+
+export function parseCategoryView(params: RawSearchParams): CategoryView {
+  return oneOf(CATEGORY_VIEWS, params.view, "all")
+}
+
+export function adminCategoriesHref(view: CategoryView): string {
+  return hrefWith(ADMIN_CATEGORIES_PATH, { view: view !== "all" && view })
+}
+
+export function inCategoryView(
+  view: CategoryView,
+  category: Pick<AdminCategory, "isActive">
+): boolean {
+  if (view === "active") return category.isActive
+  if (view === "hidden") return !category.isActive
+  return true
 }

@@ -34,7 +34,7 @@ export function ListingsToolbar({
 }: {
   filters: AdminListingsFilters
   /** Null when categories couldn't load: the select is left out. */
-  categories: CategorySummary[] | null
+  categories: (CategorySummary & { isActive?: boolean })[] | null
   sellerName: string | null
 }) {
   const router = useRouter()
@@ -50,7 +50,10 @@ export function ListingsToolbar({
     { value: ALL_CATEGORIES, label: "All categories" },
     ...(categories ?? []).map((category) => ({
       value: category.slug,
-      label: category.name,
+      label:
+        category.isActive === false
+          ? `${category.name} (hidden)`
+          : category.name,
     })),
   ]
   const categoryValue =

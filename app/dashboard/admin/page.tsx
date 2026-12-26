@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ClipboardCheck, ShieldCheck, Store, Users } from "lucide-react"
+import { ClipboardCheck, Shapes, ShieldCheck, Store, Users } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
+  ADMIN_CATEGORIES_PATH,
   ADMIN_LISTINGS_PATH,
   ADMIN_SELLERS_PATH,
   ADMIN_USERS_PATH,
@@ -49,6 +50,15 @@ export default async function AdminDashboardPage() {
       >
         <Users data-icon="inline-start" />
         Manage users
+      </Button>
+      <Button
+        size="lg"
+        variant="outline"
+        nativeButton={false}
+        render={<Link href={ADMIN_CATEGORIES_PATH} />}
+      >
+        <Shapes data-icon="inline-start" />
+        Categories
       </Button>
     </OverviewPlaceholder>
   )

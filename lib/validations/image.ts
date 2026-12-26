@@ -16,6 +16,11 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, "")} MB`
 }
 
+/** "photo.png: image must be 2 MB or smaller" — keeps units like MB intact. */
+export function fileProblem(fileName: string, problem: string): string {
+  return `${fileName}: ${problem.charAt(0).toLowerCase()}${problem.slice(1)}`
+}
+
 /** Returns an error message, or null when the file is acceptable. */
 export function checkImageFile(file: File, maxBytes: number): string | null {
   if (!(IMAGE_MIME_TYPES as readonly string[]).includes(file.type)) {
@@ -41,4 +46,16 @@ export function imageFileSchema(maxBytes: number) {
       const problem = checkImageFile(file, maxBytes)
       if (problem) ctx.addIssue({ code: "custom", message: problem })
     })
+}
+
+/** One image picked in a form; it uploads to Cloudinary straight away. */
+export type SingleImageItem = {
+  key: string
+  status: "uploading" | "done" | "error"
+  /** Cloudinary URL once uploaded (or the saved URL when editing). */
+  url?: string
+  /** Local blob preview for a new pick. */
+  preview?: string
+  file?: File
+  error?: string
 }

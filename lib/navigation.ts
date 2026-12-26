@@ -8,6 +8,7 @@ import {
   PauseCircle,
   ReceiptText,
   Settings,
+  Shapes,
   ShoppingBag,
   Store,
   Users,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react"
 
 import {
+  ADMIN_CATEGORIES_PATH,
   ADMIN_LISTINGS_PATH,
   ADMIN_SELLERS_PATH,
   ADMIN_USERS_PATH,
@@ -69,6 +71,7 @@ export function accountMenuFor(user: {
           label: "Listings",
           icon: ClipboardCheck,
         },
+        { href: ADMIN_CATEGORIES_PATH, label: "Categories", icon: Shapes },
         {
           href: "/dashboard/admin/orders",
           label: "All Orders",

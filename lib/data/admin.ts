@@ -7,6 +7,7 @@ import {
   adminListingsApiQuery,
   adminSellersApiQuery,
   adminUsersApiQuery,
+  type AdminCategory,
   type AdminListing,
   type AdminListingsFilters,
   type AdminSeller,
@@ -80,3 +81,12 @@ export const getAdminUser = cache(
     }
   }
 )
+
+/** Every category, hidden ones too, with how many listings use each. */
+export async function getAdminCategories(): Promise<AdminCategory[]> {
+  const token = await requireToken()
+  const { data } = await api.get<AdminCategory[]>("/admin/categories", {
+    auth: token,
+  })
+  return data
+}

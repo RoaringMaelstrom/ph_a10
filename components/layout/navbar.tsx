@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { Logo } from "@/components/logo"
+import { NotificationBell } from "@/components/notifications/notification-bell"
 import { Button } from "@/components/ui/button"
 import { useSession } from "@/lib/auth-client"
 import { isActivePath, MAIN_NAV } from "@/lib/navigation"
@@ -77,8 +78,11 @@ export function Navbar() {
               aria-hidden="true"
               className="size-9 animate-pulse rounded-full bg-muted"
             />
-          ) : user ? (
-            <UserMenu user={user} />
+          ) : session && user ? (
+            <>
+              <NotificationBell userId={session.user.id} />
+              <UserMenu user={user} />
+            </>
           ) : (
             <>
               <Button

@@ -11,10 +11,14 @@ import { SELLER_HOME } from "@/lib/seller"
 /**
  * Loads the categories a listing can go in. When they can't be loaded, or
  * none exist yet, the form can't be completed, so this explains why instead.
+ * An edited listing keeps its own category even if an admin has hidden it.
  */
 export async function CategoryGate({
+  current,
   children,
 }: {
+  /** The edited listing's category, offered even when hidden. */
+  current?: CategorySummary | null
   children: (categories: CategorySummary[]) => React.ReactNode
 }) {
   const categories = await getCategoriesOrNull()
@@ -47,5 +51,13 @@ export async function CategoryGate({
     )
   }
 
-  return children(active.map(({ _id, name, slug }) => ({ _id, name, slug })))
+  const options = active.map(({ _id, name, slug }) => ({ _id, name, slug }))
+  if (current && !options.some((option) => option._id === current._id)) {
+    options.push({
+      _id: current._id,
+      name: `${current.name} (no longer offered)`,
+      slug: current.slug,
+    })
+  }
+  return children(options)
 }
