@@ -36,6 +36,12 @@ import {
   SELLER_PURCHASES_PATH,
   SELLER_SALES_PATH,
 } from "@/lib/orders"
+import {
+  ADMIN_PROFILE_PATH,
+  profilePathFor,
+  SELLER_PROFILE_PATH,
+  USER_PROFILE_PATH,
+} from "@/lib/profile"
 import { MY_REVIEWS_PATH } from "@/lib/reviews"
 import {
   NEW_LISTING_PATH,
@@ -99,7 +105,7 @@ export function accountMenuFor(user: {
           icon: Wallet,
         },
         {
-          href: "/dashboard/admin/profile",
+          href: ADMIN_PROFILE_PATH,
           label: "Profile Settings",
           icon: Settings,
         },
@@ -125,7 +131,7 @@ export function accountMenuFor(user: {
             icon: ShoppingBag,
           },
           {
-            href: "/dashboard/seller/profile",
+            href: SELLER_PROFILE_PATH,
             label: "Profile Settings",
             icon: Settings,
           },
@@ -145,7 +151,7 @@ export function accountMenuFor(user: {
           icon: ShoppingBag,
         },
         {
-          href: "/dashboard/seller/profile",
+          href: SELLER_PROFILE_PATH,
           label: "Profile Settings",
           icon: Settings,
         },
@@ -162,7 +168,7 @@ export function accountMenuFor(user: {
         { href: "/dashboard/user/reviews", label: "My Reviews", icon: Star },
         { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart },
         {
-          href: "/dashboard/user/profile",
+          href: USER_PROFILE_PATH,
           label: "Profile Settings",
           icon: Settings,
         },
@@ -204,7 +210,14 @@ const NOTIFICATIONS_ITEM: DashboardNavItem = {
 export function dashboardNavFor(user: DashboardUser): DashboardNavGroup[] {
   const account: DashboardNavGroup = {
     label: "Account",
-    items: [NOTIFICATIONS_ITEM],
+    items: [
+      NOTIFICATIONS_ITEM,
+      {
+        href: profilePathFor(user.role),
+        label: "Profile settings",
+        icon: Settings,
+      },
+    ],
   }
 
   switch (user.role) {

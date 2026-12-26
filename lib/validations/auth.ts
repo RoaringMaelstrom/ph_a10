@@ -41,17 +41,23 @@ export const emailSchema = z
   .toLowerCase()
   .pipe(z.email("Enter a valid email address"))
 
+export const NAME_MIN_LENGTH = 2
+export const NAME_MAX_LENGTH = 60
+
+/** A person's display name: sign-up and the profile page. */
+export const nameSchema = z
+  .string()
+  .trim()
+  .min(NAME_MIN_LENGTH, `Name must be at least ${NAME_MIN_LENGTH} characters`)
+  .max(NAME_MAX_LENGTH, `Name must be at most ${NAME_MAX_LENGTH} characters`)
+
 export const accountTypeSchema = z.enum(ACCOUNT_TYPES, {
   error: "Choose whether you want to buy or sell",
 })
 
 /** What the server accepts on POST /api/auth/sign-up/email. */
 export const signUpBodySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Name must be at least 2 characters")
-    .max(60, "Name must be at most 60 characters"),
+  name: nameSchema,
   email: emailSchema,
   password: passwordSchema,
   image: z.url("Profile image must be a valid URL").optional().nullable(),
@@ -59,6 +65,16 @@ export const signUpBodySchema = z.object({
 })
 
 export type SignUpBody = z.infer<typeof signUpBodySchema>
+
+/**
+ * What the server accepts on POST /api/auth/update-user (the register page
+ * saves the uploaded photo this way). Phone, address and business details
+ * are not BetterAuth inputs: the profile page saves them through the API.
+ */
+export const updateUserBodySchema = z.object({
+  name: nameSchema.optional(),
+  image: z.url("Profile image must be a valid URL").nullable().optional(),
+})
 
 /**
  * The register form: the sign-up body plus fields that never leave the

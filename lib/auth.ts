@@ -14,6 +14,7 @@ import {
   PASSWORD_MIN_LENGTH,
   SELLER_STATUSES,
   signUpBodySchema,
+  updateUserBodySchema,
   USER_ROLES,
   type AccountType,
   type SellerStatus,
@@ -118,8 +119,10 @@ export const auth = betterAuth({
         defaultValue: false,
         input: false,
       },
-      phone: { type: "string", required: false, input: true },
-      address: { type: "string", required: false, input: true },
+      // Saved through the API's PATCH /users/me (validated there), never
+      // through BetterAuth's update-user.
+      phone: { type: "string", required: false, input: false },
+      address: { type: "string", required: false, input: false },
       businessName: { type: "string", required: false, input: false },
       businessDescription: { type: "string", required: false, input: false },
       // Managed by the Express API; kept out of the session payload.
@@ -144,6 +147,16 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path === "/sign-up/email") {
         const parsed = signUpBodySchema.safeParse(ctx.body)
+        if (!parsed.success) {
+          throw new APIError("BAD_REQUEST", {
+            message: firstIssue(parsed.error),
+          })
+        }
+        return
+      }
+
+      if (ctx.path === "/update-user") {
+        const parsed = updateUserBodySchema.safeParse(ctx.body)
         if (!parsed.success) {
           throw new APIError("BAD_REQUEST", {
             message: firstIssue(parsed.error),

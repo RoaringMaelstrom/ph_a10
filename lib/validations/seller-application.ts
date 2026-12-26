@@ -36,6 +36,38 @@ export function bdMobileSchema(requiredMessage: string) {
     )
 }
 
+/** An optional Bangladeshi mobile number: empty → null. */
+export function optionalBdMobileSchema() {
+  return z
+    .string()
+    .trim()
+    .transform((value) => (value ? normalizeBdPhone(value) : null))
+    .refine(
+      (value) => value === null || BD_MOBILE.test(value),
+      "Enter a Bangladeshi mobile number, e.g. 01712 345678"
+    )
+}
+
+/** Shop name: the application and the seller's profile. */
+export const businessNameSchema = z
+  .string()
+  .trim()
+  .min(BUSINESS_NAME_MIN, "Enter your shop or business name")
+  .max(BUSINESS_NAME_MAX, `Keep it under ${BUSINESS_NAME_MAX} characters`)
+
+/** What the shop sells: the application and the seller's profile. */
+export const businessDescriptionSchema = z
+  .string()
+  .trim()
+  .min(
+    BUSINESS_DESCRIPTION_MIN,
+    `Tell us a bit more: at least ${BUSINESS_DESCRIPTION_MIN} characters`
+  )
+  .max(
+    BUSINESS_DESCRIPTION_MAX,
+    `Keep it under ${BUSINESS_DESCRIPTION_MAX} characters`
+  )
+
 const documentSchema = z
   .custom<SellerDocumentItem | null>()
   .superRefine((item, ctx) => {
@@ -60,22 +92,8 @@ const documentSchema = z
 
 export const sellerApplicationFormSchema = z
   .object({
-    businessName: z
-      .string()
-      .trim()
-      .min(BUSINESS_NAME_MIN, "Enter your shop or business name")
-      .max(BUSINESS_NAME_MAX, `Keep it under ${BUSINESS_NAME_MAX} characters`),
-    businessDescription: z
-      .string()
-      .trim()
-      .min(
-        BUSINESS_DESCRIPTION_MIN,
-        `Tell us a bit more: at least ${BUSINESS_DESCRIPTION_MIN} characters`
-      )
-      .max(
-        BUSINESS_DESCRIPTION_MAX,
-        `Keep it under ${BUSINESS_DESCRIPTION_MAX} characters`
-      ),
+    businessName: businessNameSchema,
+    businessDescription: businessDescriptionSchema,
     phone: bdMobileSchema("Enter a mobile number we can reach you on"),
     document: documentSchema,
     confirm: z

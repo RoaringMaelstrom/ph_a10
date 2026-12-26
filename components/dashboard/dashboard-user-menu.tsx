@@ -1,7 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { Bell, ChevronsUpDown, House, Loader2, LogOut } from "lucide-react"
+import {
+  Bell,
+  ChevronsUpDown,
+  House,
+  Loader2,
+  LogOut,
+  Settings,
+} from "lucide-react"
 
 import { useSignOut } from "@/components/auth/use-sign-out"
 import { UserAvatar } from "@/components/layout/user-avatar"
@@ -22,6 +29,7 @@ import {
 } from "@/components/ui/sidebar"
 import { ROLE_LABEL } from "@/lib/navigation"
 import { NOTIFICATIONS_PATH } from "@/lib/notifications"
+import { profilePathFor } from "@/lib/profile"
 
 import type { ShellUser } from "./shell-user"
 
@@ -102,6 +110,14 @@ export function DashboardUserMenu({ user }: { user: ShellUser }) {
               >
                 <Bell aria-hidden="true" />
                 Notifications
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={<Link href={profilePathFor(user.role)} />}
+                onClick={closeOnMobile}
+                className="py-1.5"
+              >
+                <Settings aria-hidden="true" />
+                Profile settings
               </DropdownMenuItem>
               <DropdownMenuItem
                 render={<Link href="/" />}
