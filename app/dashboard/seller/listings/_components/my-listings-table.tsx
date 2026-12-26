@@ -1,20 +1,19 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMutation } from "@tanstack/react-query"
-import { Eye, ImageOff, Loader2, Pencil, Trash2 } from "lucide-react"
+import { Eye, Loader2, Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { DataTable, type DataTableColumn } from "@/components/data-table"
 import { ListingStatusBadge } from "@/components/listings/listing-status-badge"
+import { ListingThumb } from "@/components/listings/listing-thumb"
 import { Button } from "@/components/ui/button"
 import { api, ApiError, getErrorMessage } from "@/lib/api"
 import { formatDate, formatNumber, formatPrice } from "@/lib/format"
-import { canOptimizeImage } from "@/lib/images"
 import { conditionLabel, type SellerListing } from "@/lib/listings"
 import {
   canEditListing,
@@ -22,36 +21,6 @@ import {
   isPubliclyVisible,
 } from "@/lib/seller"
 import { cn } from "@/lib/utils"
-
-function ListingThumb({
-  src,
-  className,
-}: {
-  src: string | undefined
-  className?: string
-}) {
-  return (
-    <span
-      className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground",
-        className
-      )}
-    >
-      {src ? (
-        <Image
-          src={src}
-          alt=""
-          fill
-          sizes="64px"
-          className="object-cover"
-          unoptimized={!canOptimizeImage(src)}
-        />
-      ) : (
-        <ImageOff className="size-5" aria-hidden="true" />
-      )}
-    </span>
-  )
-}
 
 function ListingTitle({ listing }: { listing: SellerListing }) {
   return isPubliclyVisible(listing.status) ? (

@@ -1,6 +1,13 @@
 import type { Metadata } from "next"
-import { ShieldCheck } from "lucide-react"
+import Link from "next/link"
+import { ClipboardCheck, ShieldCheck, Store, Users } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
+import {
+  ADMIN_LISTINGS_PATH,
+  ADMIN_SELLERS_PATH,
+  ADMIN_USERS_PATH,
+} from "@/lib/admin"
 import { requireRole } from "@/lib/dal"
 
 import { OverviewPlaceholder } from "../_components/overview-placeholder"
@@ -16,6 +23,33 @@ export default async function AdminDashboardPage() {
       eyebrow="Admin dashboard"
       title={`Welcome, ${user.name.split(/\s+/)[0]}`}
       description="Review sellers and listings, manage users and categories, and watch platform activity."
-    />
+    >
+      <Button
+        size="lg"
+        nativeButton={false}
+        render={<Link href={ADMIN_LISTINGS_PATH} />}
+      >
+        <ClipboardCheck data-icon="inline-start" />
+        Review listings
+      </Button>
+      <Button
+        size="lg"
+        variant="outline"
+        nativeButton={false}
+        render={<Link href={ADMIN_SELLERS_PATH} />}
+      >
+        <Store data-icon="inline-start" />
+        Seller applications
+      </Button>
+      <Button
+        size="lg"
+        variant="outline"
+        nativeButton={false}
+        render={<Link href={ADMIN_USERS_PATH} />}
+      >
+        <Users data-icon="inline-start" />
+        Manage users
+      </Button>
+    </OverviewPlaceholder>
   )
 }

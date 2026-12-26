@@ -110,6 +110,14 @@ export const auth = betterAuth({
         defaultValue: false,
         input: false,
       },
+      // An admin paused this seller: no seller tools, listings hidden; the
+      // account can still buy.
+      isSuspended: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
       phone: { type: "string", required: false, input: true },
       address: { type: "string", required: false, input: true },
       businessName: { type: "string", required: false, input: false },
@@ -170,6 +178,7 @@ export const auth = betterAuth({
               ...user,
               ...roleFor(accountType),
               isBanned: false,
+              isSuspended: false,
               wishlist: [],
             },
           }

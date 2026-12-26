@@ -1,6 +1,5 @@
+import { TableSkeleton } from "@/components/table-skeleton"
 import { Skeleton } from "@/components/ui/skeleton"
-
-import { MyListingsSkeleton } from "./_components/my-listings-skeleton"
 
 export default function MyListingsLoading() {
   return (
@@ -12,7 +11,7 @@ export default function MyListingsLoading() {
         <Skeleton className="h-5 w-full max-w-md" />
       </div>
       <Skeleton className="h-10 w-full max-w-md rounded-xl" />
-      <MyListingsSkeleton />
+      <TableSkeleton />
     </div>
   )
 }

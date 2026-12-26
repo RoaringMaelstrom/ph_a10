@@ -9,6 +9,9 @@ export function editListingPath(id: string): string {
   return `${SELLER_LISTINGS_PATH}/${id}/edit`
 }
 
+/** Where suspended sellers land: explains that their selling is paused. */
+export const SELLER_SUSPENDED_PATH = "/unauthorized?reason=seller-suspended"
+
 // ------------------------------------------------------------- My listings
 
 /**

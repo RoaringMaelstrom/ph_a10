@@ -1,17 +1,26 @@
 import {
+  ClipboardCheck,
   ClipboardList,
   FileClock,
   Heart,
   LayoutDashboard,
   Package,
+  PauseCircle,
   ReceiptText,
   Settings,
   ShoppingBag,
   Store,
+  Users,
   type LucideIcon,
 } from "lucide-react"
 
+import {
+  ADMIN_LISTINGS_PATH,
+  ADMIN_SELLERS_PATH,
+  ADMIN_USERS_PATH,
+} from "@/lib/admin"
 import { dashboardPathFor } from "@/lib/auth-redirect"
+import { SELLER_SUSPENDED_PATH } from "@/lib/seller"
 import { BECOME_SELLER_PATH } from "@/lib/seller-application"
 import type { SellerStatus, UserRole } from "@/lib/validations/auth"
 
@@ -35,11 +44,13 @@ export function isActivePath(pathname: string, href: string): boolean {
 /**
  * Account menu items for the profile dropdown, by role. Pending or rejected
  * sellers can still buy, so they keep their orders but get the application
- * status instead of the seller tools.
+ * status instead of the seller tools; suspended sellers likewise get an
+ * explanation instead.
  */
 export function accountMenuFor(user: {
   role?: UserRole | string | null
   sellerStatus?: SellerStatus | string | null
+  isSuspended?: boolean | null
 }): NavLink[] {
   const dashboard: NavLink = {
     href: dashboardPathFor(user.role),
@@ -51,6 +62,13 @@ export function accountMenuFor(user: {
     case "admin":
       return [
         dashboard,
+        { href: ADMIN_USERS_PATH, label: "Users", icon: Users },
+        { href: ADMIN_SELLERS_PATH, label: "Sellers", icon: Store },
+        {
+          href: ADMIN_LISTINGS_PATH,
+          label: "Listings",
+          icon: ClipboardCheck,
+        },
         {
           href: "/dashboard/admin/orders",
           label: "All Orders",
@@ -64,13 +82,19 @@ export function accountMenuFor(user: {
       ]
 
     case "seller":
-      if (user.sellerStatus !== "approved") {
+      if (user.sellerStatus !== "approved" || user.isSuspended) {
         return [
-          {
-            href: BECOME_SELLER_PATH,
-            label: "Application Status",
-            icon: FileClock,
-          },
+          user.isSuspended && user.sellerStatus === "approved"
+            ? {
+                href: SELLER_SUSPENDED_PATH,
+                label: "Selling Paused",
+                icon: PauseCircle,
+              }
+            : {
+                href: BECOME_SELLER_PATH,
+                label: "Application Status",
+                icon: FileClock,
+              },
           {
             href: "/dashboard/seller/purchases",
             label: "My Orders",

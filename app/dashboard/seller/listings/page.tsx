@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Plus } from "lucide-react"
 
 import { Breadcrumbs } from "@/components/breadcrumbs"
+import { TableSkeleton } from "@/components/table-skeleton"
 import { Button } from "@/components/ui/button"
 import { requireApprovedSeller } from "@/lib/dal"
 import {
@@ -13,7 +14,6 @@ import {
 } from "@/lib/seller"
 
 import { MyListingsResults } from "./_components/my-listings-results"
-import { MyListingsSkeleton } from "./_components/my-listings-skeleton"
 import { MyListingsTabs } from "./_components/my-listings-tabs"
 
 export const metadata: Metadata = { title: "My listings" }
@@ -56,7 +56,7 @@ export default async function MyListingsPage({
 
       <Suspense
         key={`${filters.status}:${filters.page}`}
-        fallback={<MyListingsSkeleton />}
+        fallback={<TableSkeleton />}
       >
         <MyListingsResults filters={filters} />
       </Suspense>

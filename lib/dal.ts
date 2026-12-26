@@ -6,6 +6,7 @@ import { cache } from "react"
 
 import type { SessionUser } from "@/lib/auth"
 import { BECOME_SELLER_PATH } from "@/lib/seller-application"
+import { SELLER_SUSPENDED_PATH } from "@/lib/seller"
 import { getFreshSession } from "@/lib/session"
 import type { UserRole } from "@/lib/validations/auth"
 
@@ -45,10 +46,12 @@ export async function requireRole(role: UserRole): Promise<SessionUser> {
 
 /**
  * Seller whose application is approved. Pending or rejected sellers are
- * sent to their application (status, reason, re-apply) instead.
+ * sent to their application (status, reason, re-apply) instead; sellers an
+ * admin suspended are told their selling is paused.
  */
 export async function requireApprovedSeller(): Promise<SessionUser> {
   const user = await requireRole("seller")
   if (user.sellerStatus !== "approved") redirect(BECOME_SELLER_PATH)
+  if (user.isSuspended) redirect(SELLER_SUSPENDED_PATH)
   return user
 }

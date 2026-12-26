@@ -4,9 +4,9 @@ import { Package, Plus, SearchX } from "lucide-react"
 import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
 import { Pagination } from "@/components/pagination"
+import { ResultsCount } from "@/components/results-count"
 import { Button } from "@/components/ui/button"
 import { getMyListings, type MyListingsPage } from "@/lib/data/seller-listings"
-import { formatNumber } from "@/lib/format"
 import {
   myListingsHref,
   NEW_LISTING_PATH,
@@ -127,22 +127,13 @@ export async function MyListingsResults({
     )
   }
 
-  const first = (meta.page - 1) * meta.limit + 1
-  const last = first + listings.length - 1
-
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">
-        Showing{" "}
-        <span className="font-medium text-foreground tabular-nums">
-          {first}–{last}
-        </span>{" "}
-        of{" "}
-        <span className="font-medium text-foreground tabular-nums">
-          {formatNumber(meta.total)}
-        </span>{" "}
-        {meta.total === 1 ? "listing" : "listings"}
-      </p>
+      <ResultsCount
+        meta={meta}
+        shown={listings.length}
+        noun={{ one: "listing", other: "listings" }}
+      />
       <MyListingsTable listings={listings} />
       <Pagination
         page={meta.page}
