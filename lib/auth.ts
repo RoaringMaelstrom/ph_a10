@@ -164,9 +164,7 @@ export const auth = betterAuth({
           const parsed = signUpBodySchema.shape.accountType.safeParse(
             ctx?.body?.accountType
           )
-          const accountType: AccountType = parsed.success
-            ? parsed.data
-            : "buy"
+          const accountType: AccountType = parsed.success ? parsed.data : "buy"
           return {
             data: {
               ...user,
