@@ -16,7 +16,7 @@ const swatches = [
 
 export default function Page() {
   return (
-    <main className="mx-auto flex min-h-svh max-w-4xl flex-col gap-10 px-6 py-16">
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-6 py-16">
       <header className="flex flex-col gap-4">
         <span className="w-fit rounded-full bg-highlight px-3 py-1 text-xs font-semibold text-highlight-foreground">
           Phase 1: foundations

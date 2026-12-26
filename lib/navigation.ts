@@ -1,0 +1,147 @@
+import {
+  ClipboardList,
+  FileClock,
+  Heart,
+  LayoutDashboard,
+  Package,
+  ReceiptText,
+  Settings,
+  ShoppingBag,
+  Store,
+  type LucideIcon,
+} from "lucide-react"
+
+import { dashboardPathFor } from "@/lib/auth-redirect"
+import type { SellerStatus, UserRole } from "@/lib/validations/auth"
+
+/** Site-wide links (navbar, mobile menu, footer). */
+export const MAIN_NAV = [
+  { href: "/", label: "Home" },
+  { href: "/listings", label: "Browse Listings" },
+  { href: "/categories", label: "Categories" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact" },
+] as const
+
+export type NavLink = { href: string; label: string; icon: LucideIcon }
+
+/** `/` only matches itself; other links also match their sub-pages. */
+export function isActivePath(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/"
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+/**
+ * Account menu items for the profile dropdown, by role. Pending or rejected
+ * sellers can still buy, so they keep their orders but get the application
+ * status instead of the seller tools.
+ */
+export function accountMenuFor(user: {
+  role?: UserRole | string | null
+  sellerStatus?: SellerStatus | string | null
+}): NavLink[] {
+  const dashboard: NavLink = {
+    href: dashboardPathFor(user.role),
+    label: "Dashboard",
+    icon: LayoutDashboard,
+  }
+
+  switch (user.role) {
+    case "admin":
+      return [
+        dashboard,
+        {
+          href: "/dashboard/admin/orders",
+          label: "All Orders",
+          icon: ReceiptText,
+        },
+        {
+          href: "/dashboard/admin/profile",
+          label: "Profile Settings",
+          icon: Settings,
+        },
+      ]
+
+    case "seller":
+      if (user.sellerStatus !== "approved") {
+        return [
+          {
+            href: "/dashboard/seller/status",
+            label: "Application Status",
+            icon: FileClock,
+          },
+          {
+            href: "/dashboard/seller/purchases",
+            label: "My Orders",
+            icon: ShoppingBag,
+          },
+          {
+            href: "/dashboard/seller/profile",
+            label: "Profile Settings",
+            icon: Settings,
+          },
+        ]
+      }
+      return [
+        dashboard,
+        {
+          href: "/dashboard/seller/listings",
+          label: "My Listings",
+          icon: Package,
+        },
+        {
+          href: "/dashboard/seller/sales",
+          label: "My Sales",
+          icon: ClipboardList,
+        },
+        {
+          href: "/dashboard/seller/purchases",
+          label: "My Orders",
+          icon: ShoppingBag,
+        },
+        {
+          href: "/dashboard/seller/profile",
+          label: "Profile Settings",
+          icon: Settings,
+        },
+      ]
+
+    default:
+      return [
+        dashboard,
+        {
+          href: "/dashboard/user/orders",
+          label: "My Orders",
+          icon: ShoppingBag,
+        },
+        { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart },
+        {
+          href: "/dashboard/user/profile",
+          label: "Profile Settings",
+          icon: Settings,
+        },
+        {
+          href: "/dashboard/user/become-seller",
+          label: "Become a Seller",
+          icon: Store,
+        },
+      ]
+  }
+}
+
+export const ROLE_LABEL: Record<string, string> = {
+  user: "Buyer",
+  seller: "Seller",
+  admin: "Admin",
+}
+
+export function initials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "?"
+  )
+}

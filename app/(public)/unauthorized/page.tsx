@@ -3,7 +3,6 @@ import Link from "next/link"
 import { Ban, Home, LayoutDashboard, LogIn, ShieldAlert } from "lucide-react"
 
 import { SignOutButton } from "@/components/auth/sign-out-button"
-import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import { dashboardPathFor } from "@/lib/auth-redirect"
 import { getFreshSession } from "@/lib/session"
@@ -26,8 +25,7 @@ export default async function UnauthorizedPage(
   const suspended = reason === "suspended" && Boolean(session?.user.isBanned)
 
   return (
-    <main className="flex min-h-svh flex-col items-center px-5 py-8">
-      <Logo />
+    <main className="flex flex-1 flex-col items-center px-5 py-8">
       <div className="flex max-w-lg flex-1 flex-col items-center justify-center gap-6 py-12 text-center">
         <span className="flex size-16 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
           {suspended ? (
