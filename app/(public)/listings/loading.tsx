@@ -1,7 +1,5 @@
-import { ListingGridSkeleton } from "@/components/listings/listing-card-skeleton"
+import { BrowseListingsSkeleton } from "@/components/listings/browse/browse-listings"
 import { Skeleton } from "@/components/ui/skeleton"
-
-import { FilterSidebarSkeleton } from "./_components/filter-sidebar"
 
 export default function ListingsLoading() {
   return (
@@ -11,17 +9,7 @@ export default function ListingsLoading() {
         <Skeleton className="h-12 w-72" />
         <Skeleton className="h-6 w-full max-w-xl" />
       </div>
-      <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
-        <div className="hidden lg:block">
-          <FilterSidebarSkeleton />
-        </div>
-        <div className="flex min-w-0 flex-col gap-5">
-          <div className="flex justify-end" aria-hidden="true">
-            <Skeleton className="h-9 w-56" />
-          </div>
-          <ListingGridSkeleton />
-        </div>
-      </div>
+      <BrowseListingsSkeleton />
     </main>
   )
 }

@@ -11,13 +11,21 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
+  DEFAULT_SCOPE,
   LISTING_SORTS,
   listingsHref,
+  type BrowseScope,
   type ListingFilters,
   type ListingSort,
 } from "@/lib/listings"
 
-export function SortSelect({ filters }: { filters: ListingFilters }) {
+export function SortSelect({
+  filters,
+  scope = DEFAULT_SCOPE,
+}: {
+  filters: ListingFilters
+  scope?: BrowseScope
+}) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
 
@@ -35,9 +43,14 @@ export function SortSelect({ filters }: { filters: ListingFilters }) {
         onValueChange={(value) => {
           if (!value || value === filters.sort) return
           startTransition(() =>
-            router.push(listingsHref(filters, { sort: value as ListingSort }), {
-              scroll: false,
-            })
+            router.push(
+              listingsHref(
+                filters,
+                { sort: value as ListingSort },
+                scope.basePath
+              ),
+              { scroll: false }
+            )
           )
         }}
       >

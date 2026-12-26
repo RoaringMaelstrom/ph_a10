@@ -4,18 +4,28 @@ import { X } from "lucide-react"
 import { getCategoriesOrNull } from "@/lib/data/listings"
 import { formatPrice } from "@/lib/format"
 import {
+  DEFAULT_SCOPE,
   EMPTY_FILTERS,
   conditionLabel,
   hasActiveFilters,
   listingsHref,
+  type BrowseScope,
   type ListingFilters,
 } from "@/lib/listings"
 
 type Chip = { key: string; label: string; href: string }
 
 /** Removable chips for each applied filter. */
-export async function ActiveFilters({ filters }: { filters: ListingFilters }) {
+export async function ActiveFilters({
+  filters,
+  scope = DEFAULT_SCOPE,
+}: {
+  filters: ListingFilters
+  scope?: BrowseScope
+}) {
   if (!hasActiveFilters(filters)) return null
+  const hrefWith = (patch: Partial<ListingFilters>) =>
+    listingsHref(filters, patch, scope.basePath)
 
   const chips: Chip[] = []
 
@@ -23,7 +33,7 @@ export async function ActiveFilters({ filters }: { filters: ListingFilters }) {
     chips.push({
       key: "q",
       label: `“${filters.q}”`,
-      href: listingsHref(filters, { q: undefined }),
+      href: hrefWith({ q: undefined }),
     })
   }
 
@@ -35,7 +45,7 @@ export async function ActiveFilters({ filters }: { filters: ListingFilters }) {
     chips.push({
       key: "category",
       label: name,
-      href: listingsHref(filters, { category: undefined }),
+      href: hrefWith({ category: undefined }),
     })
   }
 
@@ -50,7 +60,7 @@ export async function ActiveFilters({ filters }: { filters: ListingFilters }) {
     chips.push({
       key: "price",
       label,
-      href: listingsHref(filters, {
+      href: hrefWith({
         minPrice: undefined,
         maxPrice: undefined,
       }),
@@ -61,7 +71,7 @@ export async function ActiveFilters({ filters }: { filters: ListingFilters }) {
     chips.push({
       key: `condition-${condition}`,
       label: conditionLabel(condition),
-      href: listingsHref(filters, {
+      href: hrefWith({
         condition: filters.condition.filter((item) => item !== condition),
       }),
     })
@@ -71,7 +81,7 @@ export async function ActiveFilters({ filters }: { filters: ListingFilters }) {
     chips.push({
       key: "location",
       label: filters.location,
-      href: listingsHref(filters, { location: undefined }),
+      href: hrefWith({ location: undefined }),
     })
   }
 
@@ -94,7 +104,11 @@ export async function ActiveFilters({ filters }: { filters: ListingFilters }) {
         ))}
       </ul>
       <Link
-        href={listingsHref({ ...EMPTY_FILTERS, sort: filters.sort })}
+        href={listingsHref(
+          { ...EMPTY_FILTERS, sort: filters.sort },
+          {},
+          scope.basePath
+        )}
         scroll={false}
         className="text-sm font-medium text-primary underline-offset-4 hover:underline"
       >

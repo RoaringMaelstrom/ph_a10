@@ -12,13 +12,29 @@
  */
 
 export const LISTING_CONDITIONS = [
-  { value: "new", label: "New" },
-  { value: "like-new", label: "Like new" },
-  { value: "used", label: "Used" },
-  { value: "refurbished", label: "Refurbished" },
+  { value: "new", label: "New", hint: "Unused, often still in its box" },
+  {
+    value: "like-new",
+    label: "Like new",
+    hint: "Barely used, with no visible wear",
+  },
+  {
+    value: "used",
+    label: "Used",
+    hint: "Normal signs of use; works as it should",
+  },
+  {
+    value: "refurbished",
+    label: "Refurbished",
+    hint: "Repaired or restored to full working order",
+  },
 ] as const
 
 export type ListingCondition = (typeof LISTING_CONDITIONS)[number]["value"]
+
+export function conditionHint(condition: ListingCondition): string {
+  return LISTING_CONDITIONS.find((item) => item.value === condition)?.hint ?? ""
+}
 
 export function conditionLabel(condition: ListingCondition): string {
   return (
@@ -71,7 +87,12 @@ export type Category = CategorySummary & {
   description?: string
   image?: string
   isActive?: boolean
+  /** Approved listings in this category (computed by the API). */
+  listingCount?: number
 }
+
+export type ListingStatus =
+  "pending" | "approved" | "active" | "rejected" | "sold"
 
 /** A listing as returned by `GET /listings` (category joined by the API). */
 export type ListingSummary = {
@@ -86,6 +107,39 @@ export type ListingSummary = {
   isFeatured?: boolean
   views?: number
   createdAt: string
+}
+
+/** Public seller profile embedded in `GET /listings/:id`. */
+export type ListingSeller = {
+  _id: string
+  name: string
+  image?: string | null
+  businessName?: string | null
+  createdAt: string
+  /** Average of the seller's reviews; `count` 0 means no reviews yet. */
+  rating: { average: number; count: number }
+}
+
+/** A single listing as returned by `GET /listings/:id`. */
+export type ListingDetails = ListingSummary & {
+  status: ListingStatus
+  seller: ListingSeller
+  updatedAt: string
+}
+
+/** Listings that can still be bought (sold ones stay viewable). */
+export function isPurchasable(listing: ListingDetails): boolean {
+  return listing.status === "approved" || listing.status === "active"
+}
+
+/** Mongo ObjectId shape: lets a page 404 without asking the API. */
+export function isObjectId(value: string): boolean {
+  return /^[a-f\d]{24}$/i.test(value)
+}
+
+/** Category slugs as the API stores them (`home-appliances`). */
+export function isCategorySlug(value: string): boolean {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
 }
 
 // ------------------------------------------------------------- URL contract
@@ -158,10 +212,7 @@ export function parseListingFilters(params: RawSearchParams): ListingFilters {
 
   return {
     q: text(params.q),
-    category:
-      category && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)
-        ? category
-        : undefined,
+    category: category && isCategorySlug(category) ? category : undefined,
     minPrice,
     maxPrice,
     condition,
@@ -190,17 +241,52 @@ export function listingFiltersToSearchParams(
   return params
 }
 
+export const LISTINGS_PATH = "/listings"
+
+/**
+ * Where a browse UI lives. On `/listings` every filter is in the query
+ * string. On `/categories/<slug>` the category comes from the path, so it
+ * is locked: never written to the query and always sent to the API.
+ */
+export type BrowseScope = {
+  basePath: string
+  category?: CategorySummary
+}
+
+export const DEFAULT_SCOPE: BrowseScope = { basePath: LISTINGS_PATH }
+
+export function categoryPath(slug: string): string {
+  return `/categories/${slug}`
+}
+
+export function categoryScope(category: CategorySummary): BrowseScope {
+  const { _id, name, slug } = category
+  return { basePath: categoryPath(slug), category: { _id, name, slug } }
+}
+
 /**
  * Href for the browse page with `patch` applied. Any change goes back to
  * page 1 unless the patch sets `page` itself (pagination links).
  */
 export function listingsHref(
   filters: ListingFilters,
-  patch: Partial<ListingFilters> = {}
+  patch: Partial<ListingFilters> = {},
+  basePath: string = LISTINGS_PATH
 ): string {
   const next: ListingFilters = { ...filters, page: 1, ...patch }
+  if (basePath !== LISTINGS_PATH) next.category = undefined
   const qs = listingFiltersToSearchParams(next).toString()
-  return qs ? `/listings?${qs}` : "/listings"
+  return qs ? `${basePath}?${qs}` : basePath
+}
+
+/** The filters actually sent to the API: adds a scope's locked category. */
+export function scopedFilters(
+  filters: ListingFilters,
+  scope: BrowseScope
+): ListingFilters {
+  return scope.category
+    ? { ...filters, category: scope.category.slug }
+    : filters
 }
 
 /** Stable string for the current query: the results Suspense key. */

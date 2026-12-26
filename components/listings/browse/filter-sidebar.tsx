@@ -1,6 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { getCategoriesOrNull } from "@/lib/data/listings"
-import type { ListingFilters as Filters } from "@/lib/listings"
+import {
+  DEFAULT_SCOPE,
+  type BrowseScope,
+  type ListingFilters as Filters,
+} from "@/lib/listings"
 
 import { ListingFilters } from "./listing-filters"
 
@@ -8,11 +12,14 @@ import { ListingFilters } from "./listing-filters"
 export async function FilterSidebar({
   filters,
   inSheet,
+  scope = DEFAULT_SCOPE,
 }: {
   filters: Filters
   inSheet?: boolean
+  scope?: BrowseScope
 }) {
-  const categories = await getCategoriesOrNull()
+  // A category page locks the category, so it needs no list to choose from.
+  const categories = scope.category ? [] : await getCategoriesOrNull()
 
   return (
     <ListingFilters
@@ -24,6 +31,7 @@ export async function FilterSidebar({
       }))}
       categoriesUnavailable={categories === null}
       inSheet={inSheet}
+      scope={scope}
     />
   )
 }

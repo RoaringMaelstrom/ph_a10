@@ -5,19 +5,9 @@ import { ArrowRight, ImageOff, MapPin, Sparkles } from "lucide-react"
 import { ConditionBadge } from "@/components/listings/condition-badge"
 import { PriceTag } from "@/components/listings/price-tag"
 import { Button } from "@/components/ui/button"
+import { canOptimizeImage } from "@/lib/images"
 import type { ListingSummary } from "@/lib/listings"
 import { cn } from "@/lib/utils"
-
-/** Hosts allowed in next.config.ts `images.remotePatterns`. */
-const OPTIMIZED_HOSTS = new Set(["res.cloudinary.com"])
-
-function canOptimize(src: string): boolean {
-  try {
-    return OPTIMIZED_HOSTS.has(new URL(src).hostname)
-  } catch {
-    return false
-  }
-}
 
 /**
  * Marketplace card. Fixed 4:3 image and a flex column with the button
@@ -50,7 +40,7 @@ export function ListingCard({
             fill
             sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 100vw"
             preload={priority}
-            unoptimized={!canOptimize(image)}
+            unoptimized={!canOptimizeImage(image)}
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (

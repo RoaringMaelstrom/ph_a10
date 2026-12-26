@@ -10,17 +10,29 @@ import { Button } from "@/components/ui/button"
 import { getListings, type ListingsPage } from "@/lib/data/listings"
 import { formatNumber } from "@/lib/format"
 import {
+  DEFAULT_SCOPE,
   EMPTY_FILTERS,
   hasActiveFilters,
   listingsHref,
+  scopedFilters,
+  type BrowseScope,
   type ListingFilters,
 } from "@/lib/listings"
 
-/** Fetches one page of results. Suspends; keyed by the query in page.tsx. */
-export async function ListingResults({ filters }: { filters: ListingFilters }) {
+/** Fetches one page of results. Suspends; keyed by the query by its parent. */
+export async function ListingResults({
+  filters,
+  scope = DEFAULT_SCOPE,
+}: {
+  filters: ListingFilters
+  scope?: BrowseScope
+}) {
+  const hrefWith = (patch: Partial<ListingFilters>) =>
+    listingsHref(filters, patch, scope.basePath)
+
   let result: ListingsPage
   try {
-    result = await getListings(filters)
+    result = await getListings(scopedFilters(filters, scope))
   } catch (error) {
     console.error("[listings] could not load listings:", error)
     return (
@@ -44,7 +56,7 @@ export async function ListingResults({ filters }: { filters: ListingFilters }) {
           <Button
             size="lg"
             nativeButton={false}
-            render={<Link href={listingsHref(filters, { page: 1 })} />}
+            render={<Link href={hrefWith({ page: 1 })} />}
           >
             Back to page 1
           </Button>
@@ -64,7 +76,11 @@ export async function ListingResults({ filters }: { filters: ListingFilters }) {
             nativeButton={false}
             render={
               <Link
-                href={listingsHref({ ...EMPTY_FILTERS, sort: filters.sort })}
+                href={listingsHref(
+                  { ...EMPTY_FILTERS, sort: filters.sort },
+                  {},
+                  scope.basePath
+                )}
               />
             }
           >
@@ -77,16 +93,20 @@ export async function ListingResults({ filters }: { filters: ListingFilters }) {
     return (
       <EmptyState
         icon={PackageOpen}
-        title="No listings yet"
+        title={
+          scope.category
+            ? `No ${scope.category.name.toLowerCase()} listings yet`
+            : "No listings yet"
+        }
         description="Approved listings from verified sellers will show up here. Check back soon."
       >
         <Button
           size="lg"
           variant="outline"
           nativeButton={false}
-          render={<Link href="/" />}
+          render={<Link href={scope.category ? "/categories" : "/"} />}
         >
-          Back to home
+          {scope.category ? "See other categories" : "Back to home"}
         </Button>
       </EmptyState>
     )
@@ -120,7 +140,7 @@ export async function ListingResults({ filters }: { filters: ListingFilters }) {
       <Pagination
         page={meta.page}
         totalPages={meta.totalPages}
-        hrefFor={(page) => listingsHref(filters, { page })}
+        hrefFor={(page) => hrefWith({ page })}
         className="border-t pt-6"
       />
     </div>

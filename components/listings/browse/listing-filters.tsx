@@ -1,20 +1,23 @@
 "use client"
 
 import { useId, useState, useTransition } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRight, Loader2, MapPin, Search } from "lucide-react"
+import { ArrowRight, Loader2, MapPin, Search, Tag } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
+  DEFAULT_SCOPE,
   EMPTY_FILTERS,
   LISTING_CONDITIONS,
   POPULAR_LOCATIONS,
   PRICE_LIMIT,
   hasActiveFilters,
   listingsHref,
+  type BrowseScope,
   type CategorySummary,
   type ListingCondition,
   type ListingFilters as Filters,
@@ -23,8 +26,9 @@ import { cn } from "@/lib/utils"
 
 /**
  * Browse-page filter panel. The URL is the only source of truth: every
- * change navigates to a new /listings URL and the Server Component
- * re-queries the API. Category and condition apply on click; keyword,
+ * change navigates to a new URL (under `scope.basePath`) and the Server
+ * Component re-queries the API. On a category page the category is locked
+ * and the section links out to the full browse page instead. Category and condition apply on click; keyword,
  * price and location apply on Enter or their arrow button.
  *
  * Rendered twice (desktop sidebar + mobile sheet), so ids come from useId.
@@ -36,11 +40,13 @@ export function ListingFilters({
   categories,
   categoriesUnavailable = false,
   inSheet = false,
+  scope = DEFAULT_SCOPE,
 }: {
   filters: Filters
   categories: CategorySummary[]
   categoriesUnavailable?: boolean
   inSheet?: boolean
+  scope?: BrowseScope
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -51,7 +57,7 @@ export function ListingFilters({
   }
 
   function apply(patch: Partial<Filters>) {
-    navigate(listingsHref(filters, patch))
+    navigate(listingsHref(filters, patch, scope.basePath))
   }
 
   function toggleCondition(value: ListingCondition, checked: boolean) {
@@ -94,7 +100,13 @@ export function ListingFilters({
               size="sm"
               className="px-0"
               onClick={() =>
-                navigate(listingsHref({ ...EMPTY_FILTERS, sort: filters.sort }))
+                navigate(
+                  listingsHref(
+                    { ...EMPTY_FILTERS, sort: filters.sort },
+                    {},
+                    scope.basePath
+                  )
+                )
               }
             >
               Clear all
@@ -114,7 +126,20 @@ export function ListingFilters({
       />
 
       <FilterSection title="Category">
-        {categoriesUnavailable ? (
+        {scope.category ? (
+          <div className="flex flex-col gap-2 px-2">
+            <p className="flex items-center gap-2 text-sm font-medium text-primary">
+              <Tag className="size-4" aria-hidden="true" />
+              {scope.category.name}
+            </p>
+            <Link
+              href={listingsHref(filters)}
+              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Search all categories
+            </Link>
+          </div>
+        ) : categoriesUnavailable ? (
           <p className="text-sm text-muted-foreground">
             Categories are unavailable right now.
           </p>

@@ -19,8 +19,6 @@ const fontDisplay = Bricolage_Grotesque({
   variable: "--font-display",
 })
 
-// help I messed up
-
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
