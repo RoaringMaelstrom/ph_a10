@@ -17,12 +17,12 @@ export const getSession = cache(async () => {
  * Same session, but read from the database instead of the 5-minute cookie
  * cache. Use it after a role change or where a ban must apply immediately.
  */
-export async function getFreshSession() {
+export const getFreshSession = cache(async () => {
   return auth.api.getSession({
     headers: await headers(),
     query: { disableCookieCache: true },
   })
-}
+})
 
 /**
  * JWT for calling the Express API from the server, e.g.
