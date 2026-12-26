@@ -104,3 +104,11 @@ export const signInBodySchema = z.object({
 })
 
 export type SignInBody = z.infer<typeof signInBodySchema>
+
+/** The login form. `rememberMe: false` = the session ends with the browser. */
+export const loginFormSchema = signInBodySchema.extend({
+  rememberMe: z.boolean(),
+})
+
+export type LoginFormInput = z.input<typeof loginFormSchema>
+export type LoginFormValues = z.output<typeof loginFormSchema>

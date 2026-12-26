@@ -10,6 +10,7 @@ import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
 import { AvatarPicker } from "@/components/auth/avatar-picker"
+import { GoogleButton } from "@/components/auth/google-button"
 import { PasswordChecklist } from "@/components/auth/password-checklist"
 import { PasswordInput } from "@/components/auth/password-input"
 import { Button } from "@/components/ui/button"
@@ -21,6 +22,7 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
+  FieldSeparator,
   FieldSet,
   FieldTitle,
 } from "@/components/ui/field"
@@ -71,9 +73,11 @@ const EMAIL_TAKEN = "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
 export function RegisterForm({
   redirectTo,
   defaultAccountType,
+  googleEnabled,
 }: {
   redirectTo: string | null
   defaultAccountType: AccountType
+  googleEnabled: boolean
 }) {
   const router = useRouter()
   const reduceMotion = useReducedMotion()
@@ -159,6 +163,9 @@ export function RegisterForm({
   const loginHref = redirectTo
     ? `/login?redirect=${encodeURIComponent(redirectTo)}`
     : "/login"
+  // Google accounts always start as buyers, so the shortcut is offered only
+  // for "I want to buy". Errors land on /login, which explains them.
+  const showGoogle = googleEnabled && accountType === "buy"
 
   return (
     <motion.div
@@ -227,6 +234,20 @@ export function RegisterForm({
               </FieldSet>
             )}
           />
+
+          {showGoogle && (
+            <>
+              <Field>
+                <GoogleButton
+                  label="Sign up with Google"
+                  callbackURL={redirectTo ?? "/dashboard"}
+                  errorCallbackURL={loginHref}
+                  disabled={busy}
+                />
+              </Field>
+              <FieldSeparator>or sign up with email</FieldSeparator>
+            </>
+          )}
 
           <Controller
             control={form.control}

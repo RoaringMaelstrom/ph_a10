@@ -40,11 +40,12 @@ const trustedOrigins = Array.from(
   )
 )
 
-const googleEnabled = Boolean(
+/** Google sign-in is offered only when both keys are configured. */
+export const googleAuthEnabled = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
 )
 
-const socialProviders: BetterAuthOptions["socialProviders"] = googleEnabled
+const socialProviders: BetterAuthOptions["socialProviders"] = googleAuthEnabled
   ? {
       google: {
         clientId: process.env.GOOGLE_CLIENT_ID as string,

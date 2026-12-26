@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
+import { googleAuthEnabled } from "@/lib/auth"
 import { dashboardPathFor, safeRedirectPath } from "@/lib/auth-redirect"
 import { getSession } from "@/lib/session"
 
@@ -29,6 +30,7 @@ export default async function RegisterPage(props: PageProps<"/register">) {
     <RegisterForm
       redirectTo={redirectTo}
       defaultAccountType={defaultAccountType}
+      googleEnabled={googleAuthEnabled}
     />
   )
 }
