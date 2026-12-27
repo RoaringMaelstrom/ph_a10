@@ -28,3 +28,16 @@ export const RATING_LABELS: Record<number, string> = {
   4: "Very good",
   5: "Excellent",
 }
+
+/**
+ * A public review picked for the home page (`GET /reviews/testimonials`).
+ * The server shortens the reviewer's name to first name + last initial.
+ */
+export type Testimonial = {
+  _id: string
+  rating: number
+  comment: string
+  createdAt: string
+  reviewer: { name: string; image: string | null }
+  listing: { title: string; category: string | null } | null
+}

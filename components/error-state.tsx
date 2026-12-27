@@ -11,11 +11,13 @@ export function ErrorState({
   title = "We couldn’t load this right now",
   description = "The marketplace server didn’t respond. Check your connection and try again in a moment.",
   children,
+  headingLevel,
   className,
 }: {
   title?: string
   description?: React.ReactNode
   children?: React.ReactNode
+  headingLevel?: "h2" | "h3"
   className?: string
 }) {
   return (
@@ -25,6 +27,7 @@ export function ErrorState({
         tone="destructive"
         title={title}
         description={description}
+        headingLevel={headingLevel}
       >
         <RetryButton />
         {children}

@@ -1,57 +1,36 @@
-import { Button } from "@/components/ui/button"
+import { MotionProvider } from "@/components/motion/reveal"
+import { startSellingHref } from "@/lib/seller-application"
+import { getSession } from "@/lib/session"
 
-import { ApiStatus } from "./_components/api-status"
+import { FeaturedListings } from "./_components/home/featured-listings"
+import { Hero } from "./_components/home/hero"
+import { HowItWorks } from "./_components/home/how-it-works"
+import { PopularCategories } from "./_components/home/popular-categories"
+import { SellCta } from "./_components/home/sell-cta"
+import { Testimonials } from "./_components/home/testimonials"
+import { WhyChooseUs } from "./_components/home/why-choose-us"
 
-// Temporary Phase 1 page: brand preview + API connectivity check.
-// Replaced by the real home page in Phase 8.
+/**
+ * Home page. The static sections render at once; featured listings,
+ * categories and testimonials stream in behind their own skeletons.
+ */
+export default async function HomePage() {
+  // "Start Selling" depends on who is signed in. A session error only
+  // changes the link, so it shouldn't take the home page down.
+  const session = await getSession().catch(() => null)
+  const sellHref = startSellingHref(session?.user ?? null)
 
-const swatches = [
-  { name: "Primary", className: "bg-primary text-primary-foreground" },
-  { name: "Highlight", className: "bg-highlight text-highlight-foreground" },
-  { name: "Success", className: "bg-success text-success-foreground" },
-  { name: "Secondary", className: "bg-secondary text-secondary-foreground" },
-  { name: "Muted", className: "bg-muted text-muted-foreground" },
-  { name: "Destructive", className: "bg-destructive text-white" },
-]
-
-export default function Page() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-6 py-16">
-      <header className="flex flex-col gap-4">
-        <span className="w-fit rounded-full bg-highlight px-3 py-1 text-xs font-semibold text-highlight-foreground">
-          Phase 1: foundations
-        </span>
-        <h1 className="text-4xl font-bold sm:text-5xl">
-          Bechedaw<span className="text-primary">.com</span>
-        </h1>
-        <p className="max-w-xl text-lg text-muted-foreground">
-          A trusted community marketplace for pre-owned goods. Verified sellers,
-          moderated listings, secure payments.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg">Start Selling</Button>
-          <Button size="lg" variant="outline">
-            Explore Listings
-          </Button>
-        </div>
-      </header>
-
-      <section className="grid gap-3 sm:grid-cols-3">
-        {swatches.map((swatch) => (
-          <div
-            key={swatch.name}
-            className={`flex h-20 items-end rounded-xl p-3 text-sm font-medium shadow-card ${swatch.className}`}
-          >
-            {swatch.name}
-          </div>
-        ))}
-      </section>
-
-      <ApiStatus />
-
-      <p className="font-mono text-xs text-muted-foreground">
-        Press <kbd>d</kbd> to toggle dark mode.
-      </p>
-    </main>
+    <MotionProvider>
+      <main>
+        <Hero sellHref={sellHref} />
+        <FeaturedListings />
+        <HowItWorks />
+        <PopularCategories />
+        <WhyChooseUs />
+        <Testimonials />
+        <SellCta sellHref={sellHref} />
+      </main>
+    </MotionProvider>
   )
 }

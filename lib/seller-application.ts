@@ -1,5 +1,9 @@
 /** Seller applications (become-a-seller flow). Shared by server and client. */
 
+import { dashboardPathFor } from "@/lib/auth-redirect"
+import { NEW_LISTING_PATH, SELLER_SUSPENDED_PATH } from "@/lib/seller"
+import type { UserRole } from "@/lib/validations/auth"
+
 export const BECOME_SELLER_PATH = "/dashboard/become-seller"
 
 /** How often a submitted application re-checks its status while pending. */
@@ -42,4 +46,25 @@ export function applicationStage(
     return "draft"
   }
   return application.status
+}
+
+/**
+ * Where a "Start Selling" button leads. Visitors sign up with selling
+ * preselected, approved sellers open the listing form, suspended sellers see
+ * why they can't list and other signed-in users see their application.
+ * Admins don't sell, so they go to their dashboard.
+ */
+export function startSellingHref(
+  user: {
+    role?: UserRole | string | null
+    sellerStatus?: string | null
+    isSuspended?: boolean | null
+  } | null
+): string {
+  if (!user) return "/register?type=sell"
+  if (user.role === "admin") return dashboardPathFor(user.role)
+  if (user.role === "seller" && user.sellerStatus === "approved") {
+    return user.isSuspended ? SELLER_SUSPENDED_PATH : NEW_LISTING_PATH
+  }
+  return BECOME_SELLER_PATH
 }

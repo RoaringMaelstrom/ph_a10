@@ -1,7 +1,7 @@
 import "server-only"
 
 import { api, ApiError, type PaginationMeta } from "@/lib/api"
-import { REVIEWS_PER_PAGE, type Review } from "@/lib/reviews"
+import { REVIEWS_PER_PAGE, type Review, type Testimonial } from "@/lib/reviews"
 import { getApiToken } from "@/lib/session"
 
 export type MyReviewsPage = { reviews: Review[]; meta: PaginationMeta }
@@ -23,4 +23,17 @@ export async function getMyReviews(page: number): Promise<MyReviewsPage> {
       totalPages: data.length ? 1 : 0,
     },
   }
+}
+
+/** How many testimonials the home page shows. */
+export const TESTIMONIALS_COUNT = 3
+
+/** Recent high-rated reviews for the home page. Public, no session needed. */
+export async function getTestimonials(
+  count = TESTIMONIALS_COUNT
+): Promise<Testimonial[]> {
+  const { data } = await api.get<Testimonial[]>("/reviews/testimonials", {
+    query: { limit: count },
+  })
+  return data
 }

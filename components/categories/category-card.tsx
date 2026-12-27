@@ -18,8 +18,17 @@ function countLabel(count: number | undefined): string | null {
   return `${formatNumber(count)} ${count === 1 ? "listing" : "listings"}`
 }
 
-/** Category tile. Cards in a row share one height; the text area flexes. */
-export function CategoryCard({ category }: { category: Category }) {
+/**
+ * Category tile. Cards in a row share one height; the text area flexes.
+ * `headingLevel` keeps the outline right under a page's section headings.
+ */
+export function CategoryCard({
+  category,
+  headingLevel: Heading = "h2",
+}: {
+  category: Category
+  headingLevel?: "h2" | "h3"
+}) {
   const count = countLabel(category.listingCount)
 
   return (
@@ -46,7 +55,7 @@ export function CategoryCard({ category }: { category: Category }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <h2 className="text-lg font-semibold">{category.name}</h2>
+        <Heading className="text-lg font-semibold">{category.name}</Heading>
         {category.description && (
           <p className="line-clamp-2 text-sm text-muted-foreground">
             {category.description}
@@ -80,9 +89,15 @@ export function CategoryCardSkeleton() {
   )
 }
 
-export function CategoryGridSkeleton({ count = 8 }: { count?: number }) {
+export function CategoryGridSkeleton({
+  count = 8,
+  className = CATEGORY_GRID_CLASS,
+}: {
+  count?: number
+  className?: string
+}) {
   return (
-    <div className={CATEGORY_GRID_CLASS} aria-hidden="true">
+    <div className={className} aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (
         <CategoryCardSkeleton key={index} />
       ))}

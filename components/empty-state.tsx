@@ -9,6 +9,7 @@ export function EmptyState({
   description,
   children,
   tone = "primary",
+  headingLevel: Heading = "h2",
   className,
 }: {
   icon: LucideIcon
@@ -16,6 +17,8 @@ export function EmptyState({
   description?: React.ReactNode
   children?: React.ReactNode
   tone?: "primary" | "destructive"
+  /** h3 when the panel sits inside a section that has its own h2. */
+  headingLevel?: "h2" | "h3"
   className?: string
 }) {
   return (
@@ -36,7 +39,9 @@ export function EmptyState({
         <Icon className="size-7" aria-hidden="true" />
       </span>
       <div className="flex max-w-md flex-col gap-2">
-        <h2 className="text-xl font-semibold text-balance">{title}</h2>
+        <Heading className="text-xl font-semibold text-balance">
+          {title}
+        </Heading>
         {description && (
           <p className="text-sm text-pretty text-muted-foreground">
             {description}

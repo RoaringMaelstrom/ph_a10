@@ -117,3 +117,16 @@ export async function getRelatedListings(
   })
   return data.filter((item) => item._id !== listing._id).slice(0, count)
 }
+
+/** How many featured listings the home page shows. */
+export const FEATURED_LISTINGS_COUNT = 6
+
+/** Live listings an admin marked as featured, newest first (S5). */
+export async function getFeaturedListings(
+  count = FEATURED_LISTINGS_COUNT
+): Promise<ListingSummary[]> {
+  const { data } = await api.get<ListingSummary[]>("/listings/featured", {
+    query: { limit: count },
+  })
+  return data
+}
