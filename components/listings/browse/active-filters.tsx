@@ -110,7 +110,7 @@ export async function ActiveFilters({
           scope.basePath
         )}
         scroll={false}
-        className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+        className="-my-0.5 inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
       >
         Clear all
       </Link>

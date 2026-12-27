@@ -37,7 +37,7 @@ export async function RelatedListings({
         </h2>
         <Link
           href={categoryPath(listing.category.slug)}
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="-my-0.5 inline-flex min-h-6 shrink-0 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           See all
           <ArrowRight className="size-4" aria-hidden="true" />

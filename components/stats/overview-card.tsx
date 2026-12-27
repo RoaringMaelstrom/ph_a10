@@ -65,7 +65,7 @@ export function OverviewCard({
         {action && (
           <Link
             href={action.href}
-            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            className="-my-0.5 inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             {action.label}
           </Link>

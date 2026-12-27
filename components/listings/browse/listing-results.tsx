@@ -117,6 +117,8 @@ export async function ListingResults({
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Cards are h3s; on phones the filters (with their h2) are hidden. */}
+      <h2 className="sr-only">Results</h2>
       <p className="text-sm text-muted-foreground">
         Showing{" "}
         <span className="font-semibold text-foreground tabular-nums">

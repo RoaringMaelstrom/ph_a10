@@ -38,7 +38,7 @@ export default function AuthLayout({
           className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-primary-foreground/10 blur-3xl"
         />
 
-        <Logo className="relative [&_span]:text-primary-foreground [&_span_span]:text-highlight" />
+        <Logo className="relative [&_span]:text-primary-foreground [&_span_span]:text-highlight dark:[&_span_span]:text-primary-foreground [&_svg>path:first-child]:fill-primary-foreground [&_svg>path:last-child]:stroke-primary" />
 
         <div className="relative flex max-w-md flex-col gap-8">
           <h2 className="text-4xl leading-tight font-bold text-balance">
@@ -52,7 +52,7 @@ export default function AuthLayout({
                 </span>
                 <span className="flex flex-col gap-0.5">
                   <span className="font-semibold">{title}</span>
-                  <span className="text-sm text-primary-foreground/75">
+                  <span className="text-sm text-primary-foreground/90">
                     {text}
                   </span>
                 </span>
@@ -61,7 +61,7 @@ export default function AuthLayout({
           </ul>
         </div>
 
-        <p className="relative text-sm text-primary-foreground/60">
+        <p className="relative text-sm text-primary-foreground/80">
           © {new Date().getFullYear()} Bechedaw.com
         </p>
       </aside>

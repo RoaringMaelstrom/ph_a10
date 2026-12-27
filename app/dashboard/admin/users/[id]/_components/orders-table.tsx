@@ -115,7 +115,7 @@ export function OrdersTable({
         {orders.length > 0 && (
           <Link
             href={allHref}
-            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            className="-my-0.5 inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             See all in orders
           </Link>
