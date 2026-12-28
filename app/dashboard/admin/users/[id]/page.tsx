@@ -25,6 +25,7 @@ import {
 import { getAdminUser } from "@/lib/data/admin"
 import { requireRole } from "@/lib/dal"
 import { formatDate, formatNumber, formatPrice } from "@/lib/format"
+import { sellerDocumentHref } from "@/lib/seller-application"
 
 import {
   AccountStatusBadge,
@@ -200,7 +201,7 @@ function SellerSection({ user }: { user: AdminUserDetails }) {
             nativeButton={false}
             render={
               <a
-                href={application.nidOrDocument}
+                href={sellerDocumentHref(application)}
                 target="_blank"
                 rel="noopener noreferrer"
               />

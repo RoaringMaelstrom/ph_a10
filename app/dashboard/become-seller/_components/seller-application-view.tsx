@@ -26,6 +26,7 @@ import { SELLER_HOME } from "@/lib/seller"
 import {
   APPLICATION_POLL_MS,
   applicationStage,
+  sellerDocumentHref,
   type ApplicationStage,
   type SellerApplication,
 } from "@/lib/seller-application"
@@ -348,7 +349,7 @@ function SubmittedDetails({ application }: { application: SellerApplication }) {
         <dd>
           {application.nidOrDocument ? (
             <a
-              href={application.nidOrDocument}
+              href={sellerDocumentHref(application)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"

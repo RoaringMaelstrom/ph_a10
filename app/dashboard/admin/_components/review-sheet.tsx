@@ -12,7 +12,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { canOptimizeImage } from "@/lib/images"
 import { cn } from "@/lib/utils"
 
 /**
@@ -109,7 +108,8 @@ export function DocumentPreview({ src }: { src: string | null }) {
             fill
             sizes="(min-width: 640px) 480px, 100vw"
             className="object-contain"
-            unoptimized={!canOptimizeImage(src)}
+            // The optimizer would keep a public copy of a private document.
+            unoptimized
             onError={() => setBroken(src)}
           />
         </div>

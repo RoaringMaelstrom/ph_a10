@@ -19,9 +19,15 @@ export type UploadSignature = {
   timestamp: number
   signature: string
   folder: string
+  /** Only for ID documents: Cloudinary stores them privately. */
+  type?: "authenticated"
 }
 
 export type UploadedImage = {
+  /**
+   * Public URL. For ID documents, which have none, the reference the API
+   * expects instead: "<public id>.<format>".
+   */
   url: string
   publicId: string
   width: number
@@ -31,6 +37,7 @@ export type UploadedImage = {
 type CloudinaryUploadResponse = {
   secure_url: string
   public_id: string
+  format: string
   width: number
   height: number
   error?: { message: string }
@@ -52,6 +59,7 @@ export async function uploadImage(
   form.append("timestamp", String(sig.timestamp))
   form.append("signature", sig.signature)
   form.append("folder", sig.folder)
+  if (sig.type) form.append("type", sig.type)
 
   let response: Response
   try {
@@ -75,7 +83,7 @@ export async function uploadImage(
   }
 
   return {
-    url: json.secure_url,
+    url: sig.type ? `${json.public_id}.${json.format}` : json.secure_url,
     publicId: json.public_id,
     width: json.width,
     height: json.height,

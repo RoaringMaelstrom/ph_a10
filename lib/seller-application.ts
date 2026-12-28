@@ -18,7 +18,10 @@ export type SellerApplication = {
   businessName: string | null
   businessDescription: string | null
   phone: string | null
-  /** Cloudinary URL of the NID, passport or trade licence photo. */
+  /**
+   * Reference to the NID, passport or trade licence photo. It isn't a link:
+   * open the document with `sellerDocumentHref`.
+   */
   nidOrDocument: string | null
   rejectionReason: string | null
   /** `registration` = created by a Sell sign-up, details still to come. */
@@ -28,6 +31,13 @@ export type SellerApplication = {
   reviewedAt: string | null
   createdAt: string
   updatedAt: string
+}
+
+/** Opens the application's document, for the applicant and admins only. */
+export function sellerDocumentHref(
+  application: Pick<SellerApplication, "_id">
+): string {
+  return `/api/seller-documents/${encodeURIComponent(application._id)}`
 }
 
 /**

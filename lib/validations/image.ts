@@ -52,9 +52,12 @@ export function imageFileSchema(maxBytes: number) {
 export type SingleImageItem = {
   key: string
   status: "uploading" | "done" | "error"
-  /** Cloudinary URL once uploaded (or the saved URL when editing). */
+  /**
+   * Cloudinary URL once uploaded (or the saved URL when editing). For ID
+   * documents, a private reference that can't be displayed.
+   */
   url?: string
-  /** Local blob preview for a new pick. */
+  /** What to display instead of `url`, e.g. a local blob for a new pick. */
   preview?: string
   file?: File
   error?: string

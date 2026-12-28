@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { adminUserPath, type AdminSeller } from "@/lib/admin"
 import { api, ApiError, getErrorMessage } from "@/lib/api"
 import { formatDate } from "@/lib/format"
+import { sellerDocumentHref } from "@/lib/seller-application"
 
 import { ReasonDialog } from "../../_components/reason-dialog"
 import {
@@ -216,7 +217,13 @@ export function ApplicationReviewSheet({
                 Check that the name matches the account and the photo is
                 readable.
               </p>
-              <DocumentPreview src={application?.nidOrDocument ?? null} />
+              <DocumentPreview
+                src={
+                  application?.nidOrDocument
+                    ? sellerDocumentHref(application)
+                    : null
+                }
+              />
             </section>
           </>
         )}

@@ -20,7 +20,10 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { api, ApiError, getErrorMessage } from "@/lib/api"
-import type { SellerApplication } from "@/lib/seller-application"
+import {
+  sellerDocumentHref,
+  type SellerApplication,
+} from "@/lib/seller-application"
 import {
   BUSINESS_DESCRIPTION_MAX,
   BUSINESS_NAME_MAX,
@@ -94,7 +97,12 @@ export function ApplicationForm({
       businessDescription: previous?.businessDescription ?? "",
       phone: previous?.phone ?? phone,
       document: previous?.nidOrDocument
-        ? { key: "saved", status: "done", url: previous.nidOrDocument }
+        ? {
+            key: "saved",
+            status: "done",
+            url: previous.nidOrDocument,
+            preview: sellerDocumentHref(previous),
+          }
         : null,
       confirm: false,
     },
