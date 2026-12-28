@@ -16,6 +16,7 @@ import { formatNumber, formatPrice } from "@/lib/format"
 import { BUYER_ORDERS_PATH, buyerOrdersHref } from "@/lib/orders"
 import { MY_REVIEWS_PATH } from "@/lib/reviews"
 import type { UserStats } from "@/lib/stats"
+import { WISHLIST_PATH } from "@/lib/wishlist"
 
 function plural(count: number, one: string, other: string): string {
   return `${formatNumber(count)} ${count === 1 ? one : other}`
@@ -75,6 +76,11 @@ export async function UserOverview() {
           label="Wishlist"
           value={formatNumber(totals.wishlist)}
           hint={totals.wishlist === 1 ? "Saved item" : "Saved items"}
+          action={
+            totals.wishlist > 0
+              ? { href: WISHLIST_PATH, label: "View wishlist" }
+              : undefined
+          }
         />
       </StatGrid>
 

@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowRight, ImageOff, MapPin, Sparkles } from "lucide-react"
 
 import { ConditionBadge } from "@/components/listings/condition-badge"
+import { ListingStatusBadge } from "@/components/listings/listing-status-badge"
 import { PriceTag } from "@/components/listings/price-tag"
 import { Button } from "@/components/ui/button"
 import { canOptimizeImage } from "@/lib/images"
@@ -16,10 +17,13 @@ import { cn } from "@/lib/utils"
 export function ListingCard({
   listing,
   priority = false,
+  sold = false,
   className,
 }: {
   listing: ListingSummary
   priority?: boolean
+  /** Marks a saved listing that someone has bought since. */
+  sold?: boolean
   className?: string
 }) {
   const href = `/listings/${listing._id}`
@@ -51,12 +55,14 @@ export function ListingCard({
         )}
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <ConditionBadge condition={listing.condition} />
-          {listing.isFeatured && (
+          {sold ? (
+            <ListingStatusBadge status="sold" />
+          ) : listing.isFeatured ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-highlight px-2 py-0.5 text-xs font-semibold text-highlight-foreground">
               <Sparkles className="size-3" aria-hidden="true" />
               Featured
             </span>
-          )}
+          ) : null}
         </div>
       </div>
 

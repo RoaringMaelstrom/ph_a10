@@ -24,6 +24,7 @@ import {
   ADMIN_HOME,
   ADMIN_LISTINGS_PATH,
   ADMIN_ORDERS_PATH,
+  ADMIN_REVIEWS_PATH,
   ADMIN_SELLERS_PATH,
   ADMIN_TRANSACTIONS_PATH,
   ADMIN_USERS_PATH,
@@ -51,6 +52,7 @@ import {
 } from "@/lib/seller"
 import { BECOME_SELLER_PATH } from "@/lib/seller-application"
 import type { SellerStatus, UserRole } from "@/lib/validations/auth"
+import { WISHLIST_PATH } from "@/lib/wishlist"
 
 /** Site-wide links (navbar, mobile menu, footer). */
 export const MAIN_NAV = [
@@ -104,6 +106,7 @@ export function accountMenuFor(user: {
           label: "Transactions",
           icon: Wallet,
         },
+        { href: ADMIN_REVIEWS_PATH, label: "Reviews", icon: Star },
         {
           href: ADMIN_PROFILE_PATH,
           label: "Profile Settings",
@@ -166,7 +169,7 @@ export function accountMenuFor(user: {
           icon: ShoppingBag,
         },
         { href: "/dashboard/user/reviews", label: "My Reviews", icon: Star },
-        { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart },
+        { href: WISHLIST_PATH, label: "Wishlist", icon: Heart },
         {
           href: USER_PROFILE_PATH,
           label: "Profile Settings",
@@ -245,6 +248,7 @@ export function dashboardNavFor(user: DashboardUser): DashboardNavGroup[] {
               icon: ClipboardCheck,
             },
             { href: ADMIN_CATEGORIES_PATH, label: "Categories", icon: Shapes },
+            { href: ADMIN_REVIEWS_PATH, label: "Reviews", icon: Star },
           ],
         },
         {
@@ -335,6 +339,7 @@ export function dashboardNavFor(user: DashboardUser): DashboardNavGroup[] {
           label: "Buying",
           items: [
             { href: BUYER_ORDERS_PATH, label: "My orders", icon: ShoppingBag },
+            { href: WISHLIST_PATH, label: "Wishlist", icon: Heart },
             { href: MY_REVIEWS_PATH, label: "My reviews", icon: Star },
           ],
         },
