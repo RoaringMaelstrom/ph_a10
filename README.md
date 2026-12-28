@@ -9,10 +9,10 @@ project.
 
 ## Live site
 
-|        | URL                          |
-| ------ | ---------------------------- |
-| Client | _TODO: add after deployment_ |
-| API    | _TODO: add after deployment_ |
+|        | URL                                    |
+| ------ | -------------------------------------- |
+| Client | https://ph-a10.vercel.app              |
+| API    | https://ph-a10-server-seven.vercel.app |
 
 ## Test credentials
 
@@ -55,6 +55,7 @@ and any postcode.
 ### Admin
 
 - Approve or reject seller applications and listings
+- Remove abusive or fraudulent reviews
 - Manage users (ban and unban), categories, orders and refunds
 - Transactions and platform analytics
 
