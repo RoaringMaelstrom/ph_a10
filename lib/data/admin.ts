@@ -14,6 +14,7 @@ import {
   type AdminListingsFilters,
   type AdminOrder,
   type AdminOrdersFilters,
+  type AdminReview,
   type AdminSeller,
   type AdminSellersFilters,
   type AdminTransaction,
@@ -124,6 +125,14 @@ export function getAdminTransactions(filters: AdminTransactionsFilters) {
     "/admin/payments",
     adminTransactionsApiQuery(filters)
   )
+}
+
+/** Every review on the platform, newest first. */
+export function getAdminReviews(page: number) {
+  return getPage<AdminReview>("/admin/reviews", {
+    page,
+    limit: ADMIN_PAGE_SIZE,
+  })
 }
 
 /** Platform-wide payment totals for the transactions page. */

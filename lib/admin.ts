@@ -25,6 +25,7 @@ export const ADMIN_LISTINGS_PATH = `${ADMIN_HOME}/listings`
 export const ADMIN_CATEGORIES_PATH = `${ADMIN_HOME}/categories`
 export const ADMIN_ORDERS_PATH = `${ADMIN_HOME}/orders`
 export const ADMIN_TRANSACTIONS_PATH = `${ADMIN_HOME}/transactions`
+export const ADMIN_REVIEWS_PATH = `${ADMIN_HOME}/reviews`
 
 export function adminUserPath(id: string): string {
   return `${ADMIN_USERS_PATH}/${id}`
@@ -612,6 +613,30 @@ export function adminTransactionsApiQuery(filters: AdminTransactionsFilters) {
     page: filters.page,
     limit: ADMIN_PAGE_SIZE,
   }
+}
+
+// ----------------------------------------------------------------- Reviews
+
+/** Item of `GET /admin/reviews` (S12). */
+export type AdminReview = {
+  _id: string
+  orderId: string
+  rating: number
+  comment: string
+  createdAt: string
+  /** The order's snapshot; the title is missing if the order is gone. */
+  listing: { _id: string; title?: string; image?: string | null } | null
+  reviewer: { _id: string; name: string; email: string } | null
+  seller: { _id: string; name: string; businessName: string | null } | null
+}
+
+/** The reviews page has no filters, only `?page=`. */
+export function parseAdminPage(params: RawSearchParams): number {
+  return parsePage(params.page)
+}
+
+export function adminReviewsHref(page: number): string {
+  return hrefWith(ADMIN_REVIEWS_PATH, { page: page > 1 && page })
 }
 
 /** `card` → "Card". Stripe's method types are lowercase words. */
